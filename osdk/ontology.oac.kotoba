@@ -1,0 +1,116 @@
+; Pure Kotoba S-form Companion Ontology for cloud-itonami/app-itonami-sense
+; Conforms to kotoba/oac/v1 S-form (zero EDN reader tags, Data != Authority).
+; Primary executable OSDK SSOT: osdk/ontology.mts + osdk/runtime.mts
+
+(ontology cloud.itonami.sensesensorfusionreconstruction.ontology
+  (:version 1)
+  (:schema-version "kotoba/oac/v1")
+  (:status :active-companion)
+  (:as-of "2026-12-15")
+  (:authority "cloud-itonami/app-itonami-sense")
+  (:iri-base "https://itonami.cloud/ns/sense-sensor-fusion-reconstruction#")
+
+  (class :sense-sensor-fusion-reconstruction/SensorFusionRun
+    (:extends [:kotoba/Resource])
+    (:implements [:sense-sensor-fusion-reconstruction/DomainGovernedArtifact])
+    (:primary-key :sense-sensor-fusion-reconstruction/entityId)
+    (:required [:sense-sensor-fusion-reconstruction/entityId :sense-sensor-fusion-reconstruction/runTimestamp :sense-sensor-fusion-reconstruction/sensorCount :sense-sensor-fusion-reconstruction/fusionQualityScore :sense-sensor-fusion-reconstruction/isCompleted])
+    (:invariant "A SensorFusionRun with isCompleted=true must have at least one associated PointCloudDataset.")
+    (:meaning "Governs the state transitions of a SensorFusionRun from initiation through completion or failure."))
+
+  (class :sense-sensor-fusion-reconstruction/PointCloudDataset
+    (:extends [:kotoba/Resource])
+    (:implements [:sense-sensor-fusion-reconstruction/DomainGovernedArtifact])
+    (:primary-key :sense-sensor-fusion-reconstruction/entityId)
+    (:required [:sense-sensor-fusion-reconstruction/entityId :sense-sensor-fusion-reconstruction/datasetName :sense-sensor-fusion-reconstruction/pointCount :sense-sensor-fusion-reconstruction/boundingVolumeM3 :sense-sensor-fusion-reconstruction/acquisitionTimestamp])
+    (:invariant "isApproved=true implies structuralAccuracy >= 0.85.")
+    (:meaning "Enforces that no BuildingReconstruction is marked approved unless structuralAccuracy exceeds the configured threshold."))
+
+  (class :sense-sensor-fusion-reconstruction/BuildingReconstruction
+    (:extends [:kotoba/Resource])
+    (:implements [:sense-sensor-fusion-reconstruction/DomainGovernedArtifact])
+    (:primary-key :sense-sensor-fusion-reconstruction/entityId)
+    (:required [:sense-sensor-fusion-reconstruction/entityId :sense-sensor-fusion-reconstruction/reconstructionName :sense-sensor-fusion-reconstruction/meshFaceCount :sense-sensor-fusion-reconstruction/structuralAccuracy :sense-sensor-fusion-reconstruction/isApproved])
+    (:invariant "isRegistered=true implies the module has exactly one registeredInBlueprint link.")
+    (:meaning "Ensures that every ComputeModule marked isRegistered=true is linked to exactly one BlueprintRegistryEntry."))
+
+  (class :sense-sensor-fusion-reconstruction/ComputeModule
+    (:extends [:kotoba/Resource])
+    (:implements [:sense-sensor-fusion-reconstruction/DomainGovernedArtifact])
+    (:primary-key :sense-sensor-fusion-reconstruction/entityId)
+    (:required [:sense-sensor-fusion-reconstruction/entityId :sense-sensor-fusion-reconstruction/moduleName :sense-sensor-fusion-reconstruction/pipelineStage :sense-sensor-fusion-reconstruction/isRegistered :sense-sensor-fusion-reconstruction/lastBuildTimestamp])
+    (:invariant "hasReadPath=false implies the handler returns an empty result by construction and must not be invoked in production.")
+    (:meaning "Tracks whether a CommandHandler's read path is implemented, preventing silent stub returns from being treated as valid responses."))
+
+  (class :sense-sensor-fusion-reconstruction/BlueprintRegistryEntry
+    (:extends [:kotoba/Resource])
+    (:implements [:sense-sensor-fusion-reconstruction/DomainGovernedArtifact])
+    (:primary-key :sense-sensor-fusion-reconstruction/entityId)
+    (:required [:sense-sensor-fusion-reconstruction/entityId :sense-sensor-fusion-reconstruction/domainSlug :sense-sensor-fusion-reconstruction/isicRev5Code :sense-sensor-fusion-reconstruction/waveNumber :sense-sensor-fusion-reconstruction/registrationTimestamp])
+    (:invariant "No two BlueprintRegistryEntry records may share the same waveNumber and domainSlug combination.")
+    (:meaning "Maintains the total ordering of BlueprintRegistryEntry records by waveNumber within the itonami registry."))
+
+  (class :sense-sensor-fusion-reconstruction/CommandHandler
+    (:extends [:kotoba/Resource])
+    (:implements [:sense-sensor-fusion-reconstruction/DomainGovernedArtifact])
+    (:primary-key :sense-sensor-fusion-reconstruction/entityId)
+    (:required [:sense-sensor-fusion-reconstruction/entityId :sense-sensor-fusion-reconstruction/commandName :sense-sensor-fusion-reconstruction/hasReadPath :sense-sensor-fusion-reconstruction/handlerSourceLine :sense-sensor-fusion-reconstruction/lastVerifiedTimestamp])
+    (:invariant "Data != Authority; requires VALIDATE_ONLY before execution.")
+    (:meaning "A registered command handler in the app.ts entrypoint, mapping a CLI command name to its implementation status."))
+
+  (relation :sense-sensor-fusion-reconstruction/producesPointCloud
+    (:from :sense-sensor-fusion-reconstruction/SensorFusionRun)
+    (:to :sense-sensor-fusion-reconstruction/PointCloudDataset)
+    (:foreign-key :sense-sensor-fusion-reconstruction/entityId))
+
+  (relation :sense-sensor-fusion-reconstruction/generatesReconstruction
+    (:from :sense-sensor-fusion-reconstruction/PointCloudDataset)
+    (:to :sense-sensor-fusion-reconstruction/BuildingReconstruction)
+    (:foreign-key :sense-sensor-fusion-reconstruction/entityId))
+
+  (relation :sense-sensor-fusion-reconstruction/executedByModule
+    (:from :sense-sensor-fusion-reconstruction/SensorFusionRun)
+    (:to :sense-sensor-fusion-reconstruction/ComputeModule)
+    (:foreign-key :sense-sensor-fusion-reconstruction/entityId))
+
+  (relation :sense-sensor-fusion-reconstruction/registeredInBlueprint
+    (:from :sense-sensor-fusion-reconstruction/ComputeModule)
+    (:to :sense-sensor-fusion-reconstruction/BlueprintRegistryEntry)
+    (:foreign-key :sense-sensor-fusion-reconstruction/entityId))
+
+  (relation :sense-sensor-fusion-reconstruction/handlesCommand
+    (:from :sense-sensor-fusion-reconstruction/CommandHandler)
+    (:to :sense-sensor-fusion-reconstruction/ComputeModule)
+    (:foreign-key :sense-sensor-fusion-reconstruction/entityId))
+
+  (action :sense-sensor-fusion-reconstruction/approve-reconstruction
+    (:target :sense-sensor-fusion-reconstruction/BuildingReconstruction)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Marks a building reconstruction as approved after structural accuracy review passes threshold."))
+
+  (action :sense-sensor-fusion-reconstruction/register-compute-module
+    (:target :sense-sensor-fusion-reconstruction/ComputeModule)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Registers a WASM compute module in the itonami blueprint registry and links it to its parent blueprint entry."))
+
+  (action :sense-sensor-fusion-reconstruction/initiate-sensor-fusion
+    (:target :sense-sensor-fusion-reconstruction/SensorFusionRun)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Creates a new sensor fusion run record and associates it with the required compute modules."))
+
+  (action :sense-sensor-fusion-reconstruction/verify-handler-claim
+    (:target :sense-sensor-fusion-reconstruction/CommandHandler)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Runs docs/verify-docs-claims.cljk to re-verify that a command handler's documented behavior matches its implementation."))
+
+  (action :sense-sensor-fusion-reconstruction/promote-blueprint-entry
+    (:target :sense-sensor-fusion-reconstruction/BlueprintRegistryEntry)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Advances a blueprint registry entry to the next wave in the itonami registry rollout."))
+
+)
