@@ -1,7 +1,8 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
-import type { PointCloudDataset } from './PointCloudDataset.js';
+import type { SensorFusionRun } from './SensorFusionRun.js';
+import type { BlueprintRegistryEntry } from './BlueprintRegistryEntry.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -17,23 +18,40 @@ import type {
 
 export namespace BuildingReconstruction {
   export type PropertyKeys =
+    | 'buildingHeightMeters'
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
+    | 'floorCount'
     | 'governanceStatus'
-    | 'isApproved'
-    | 'meshFaceCount'
-    | 'reconstructionName'
-    | 'structuralAccuracy'
+    | 'isicRev5Code'
+    | 'ontologyVerificationState'
+    | 'reconstructedAt'
+    | 'repositoryAnchorId'
     | 'updatedAt'
-    | 'validationDigest';
+    | 'validationDigest'
+    | 'validationPassed';
 
   export interface Links {
-    readonly sourceDataset: $SingleLinkAccessor<PointCloudDataset>;
+    readonly fusionRuns: $SingleLinkAccessor<SensorFusionRun>;
+    readonly registryEntries: $SingleLinkAccessor<BlueprintRegistryEntry>;
   }
 
   export interface Props {
+    /**
+     *   property status: active
+     *
+     *   display name: 'BuildingHeightMeters'
+     */
+    readonly buildingHeightMeters: $PropType['double'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -61,33 +79,39 @@ export namespace BuildingReconstruction {
     /**
      *   property status: active
      *
+     *   display name: 'FloorCount'
+     */
+    readonly floorCount: $PropType['integer'] | undefined;
+    /**
+     *   property status: active
+     *
      *   display name: 'GovernanceStatus'
      */
     readonly governanceStatus: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'IsApproved'
+     *   display name: 'IsicRev5Code'
      */
-    readonly isApproved: $PropType['boolean'] | undefined;
+    readonly isicRev5Code: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'MeshFaceCount'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly meshFaceCount: $PropType['integer'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'ReconstructionName'
+     *   display name: 'ReconstructedAt'
      */
-    readonly reconstructionName: $PropType['string'] | undefined;
+    readonly reconstructedAt: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'StructuralAccuracy'
+     *   display name: 'RepositoryAnchorId'
      */
-    readonly structuralAccuracy: $PropType['double'] | undefined;
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -100,6 +124,12 @@ export namespace BuildingReconstruction {
      *   display name: 'ValidationDigest'
      */
     readonly validationDigest: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'ValidationPassed'
+     */
+    readonly validationPassed: $PropType['boolean'] | undefined;
   }
   export type StrictProps = Props;
 
@@ -130,7 +160,7 @@ export interface BuildingReconstruction extends $ObjectTypeDefinition {
     strictProps: BuildingReconstruction.StrictProps;
     requiredProps: 'entityId';
     apiName: 'BuildingReconstruction';
-    description: 'A 3D mesh or BIM artifact reconstructed from point cloud data, representing the final geometric model of a building.';
+    description: 'A 3D geometric model of a building produced by a sensor-fusion run.';
     displayName: 'Building Reconstruction';
     icon: {
       type: 'blueprint';
@@ -139,18 +169,31 @@ export interface BuildingReconstruction extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      sourceDataset: $ObjectMetadata.Link<PointCloudDataset, false>;
+      fusionRuns: $ObjectMetadata.Link<SensorFusionRun, false>;
+      registryEntries: $ObjectMetadata.Link<BlueprintRegistryEntry, false>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
     properties: {
+      /**
+       *   property status: active
+       *
+       *   display name: 'BuildingHeightMeters'
+       */
+      buildingHeightMeters: $PropertyDef<'double', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -178,33 +221,39 @@ export interface BuildingReconstruction extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
+       *   display name: 'FloorCount'
+       */
+      floorCount: $PropertyDef<'integer', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
        *   display name: 'GovernanceStatus'
        */
       governanceStatus: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'IsApproved'
+       *   display name: 'IsicRev5Code'
        */
-      isApproved: $PropertyDef<'boolean', 'nullable', 'single'>;
+      isicRev5Code: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'MeshFaceCount'
+       *   display name: 'OntologyVerificationState'
        */
-      meshFaceCount: $PropertyDef<'integer', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'ReconstructionName'
+       *   display name: 'ReconstructedAt'
        */
-      reconstructionName: $PropertyDef<'string', 'nullable', 'single'>;
+      reconstructedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'StructuralAccuracy'
+       *   display name: 'RepositoryAnchorId'
        */
-      structuralAccuracy: $PropertyDef<'double', 'nullable', 'single'>;
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -217,6 +266,12 @@ export interface BuildingReconstruction extends $ObjectTypeDefinition {
        *   display name: 'ValidationDigest'
        */
       validationDigest: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'ValidationPassed'
+       */
+      validationPassed: $PropertyDef<'boolean', 'nullable', 'single'>;
     };
     rid: 'ri.BuildingReconstruction';
     status: 'ACTIVE';

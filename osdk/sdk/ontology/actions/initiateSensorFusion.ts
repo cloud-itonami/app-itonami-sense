@@ -11,6 +11,18 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace initiateSensorFusion {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    completedAt: {
+      displayName: 'CompletedAt';
+      multiplicity: false;
+      nullable: false;
+      type: 'timestamp';
+    };
     createdAt: {
       displayName: 'CreatedAt';
       multiplicity: false;
@@ -35,35 +47,35 @@ export namespace initiateSensorFusion {
       nullable: false;
       type: 'string';
     };
-    fusionQualityScore: {
-      displayName: 'FusionQualityScore';
-      multiplicity: false;
-      nullable: false;
-      type: 'double';
-    };
     governanceStatus: {
       displayName: 'GovernanceStatus';
       multiplicity: false;
       nullable: false;
       type: 'string';
     };
-    isCompleted: {
-      displayName: 'IsCompleted';
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
       multiplicity: false;
       nullable: true;
-      type: 'boolean';
+      type: 'string';
     };
-    runTimestamp: {
-      displayName: 'RunTimestamp';
+    reconstructionQualityScore: {
+      displayName: 'ReconstructionQualityScore';
+      multiplicity: false;
+      nullable: false;
+      type: 'double';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    startedAt: {
+      displayName: 'StartedAt';
       multiplicity: false;
       nullable: false;
       type: 'timestamp';
-    };
-    sensorCount: {
-      displayName: 'SensorCount';
-      multiplicity: false;
-      nullable: false;
-      type: 'integer';
     };
     updatedAt: {
       displayName: 'UpdatedAt';
@@ -80,9 +92,13 @@ export namespace initiateSensorFusion {
   };
 
   /**
-   * Creates a new sensor fusion run record and associates it with the required compute modules.
+   * Creates a new sensor fusion run from one or more point cloud datasets, setting execution mode and computing the validation digest.
    */
   export interface Params {
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly completedAt: ActionParam.PrimitiveType<'timestamp'>;
+
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
     readonly egressPermitted: ActionParam.PrimitiveType<'boolean'>;
@@ -91,15 +107,15 @@ export namespace initiateSensorFusion {
 
     readonly executionMode: ActionParam.PrimitiveType<'string'>;
 
-    readonly fusionQualityScore: ActionParam.PrimitiveType<'double'>;
-
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly isCompleted?: ActionParam.PrimitiveType<'boolean'> | null;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly runTimestamp: ActionParam.PrimitiveType<'timestamp'>;
+    readonly reconstructionQualityScore: ActionParam.PrimitiveType<'double'>;
 
-    readonly sensorCount: ActionParam.PrimitiveType<'integer'>;
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly startedAt: ActionParam.PrimitiveType<'timestamp'>;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -109,7 +125,7 @@ export namespace initiateSensorFusion {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Creates a new sensor fusion run record and associates it with the required compute modules.
+     * Creates a new sensor fusion run from one or more point cloud datasets, setting execution mode and computing the validation digest.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: initiateSensorFusion.Params,
@@ -124,28 +140,30 @@ export namespace initiateSensorFusion {
 }
 
 /**
- * Creates a new sensor fusion run record and associates it with the required compute modules.
+ * Creates a new sensor fusion run from one or more point cloud datasets, setting execution mode and computing the validation digest.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
+ * @param {ActionParam.PrimitiveType<"timestamp">} completedAt
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
- * @param {ActionParam.PrimitiveType<"double">} fusionQualityScore
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"boolean">} [isCompleted]
- * @param {ActionParam.PrimitiveType<"timestamp">} runTimestamp
- * @param {ActionParam.PrimitiveType<"integer">} sensorCount
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"double">} reconstructionQualityScore
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
+ * @param {ActionParam.PrimitiveType<"timestamp">} startedAt
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
 export interface initiateSensorFusion extends ActionDefinition<initiateSensorFusion.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'initiateSensorFusion';
-    description: 'Creates a new sensor fusion run record and associates it with the required compute modules.';
+    description: 'Creates a new sensor fusion run from one or more point cloud datasets, setting execution mode and computing the validation digest.';
     displayName: 'Initiate Sensor Fusion';
     modifiedEntities: {
       SensorFusionRun: {

@@ -2,6 +2,7 @@ import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
 import type { ComputeModule } from './ComputeModule.js';
+import type { SensorFusionRun } from './SensorFusionRun.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -17,23 +18,40 @@ import type {
 
 export namespace CommandHandler {
   export type PropertyKeys =
+    | 'canonicalTargetId'
+    | 'claimVerified'
     | 'commandName'
     | 'createdAt'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'handlerSourceLine'
-    | 'hasReadPath'
-    | 'lastVerifiedTimestamp'
+    | 'handlerVersion'
+    | 'lastInvokedAt'
+    | 'ontologyVerificationState'
+    | 'readPathActive'
+    | 'repositoryAnchorId'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly handledModules: ComputeModule.ObjectSet;
+    readonly computeModules: $SingleLinkAccessor<ComputeModule>;
+    readonly processedRuns: SensorFusionRun.ObjectSet;
   }
 
   export interface Props {
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'ClaimVerified'
+     */
+    readonly claimVerified: $PropType['boolean'] | undefined;
     /**
      *   property status: active
      *
@@ -73,21 +91,33 @@ export namespace CommandHandler {
     /**
      *   property status: active
      *
-     *   display name: 'HandlerSourceLine'
+     *   display name: 'HandlerVersion'
      */
-    readonly handlerSourceLine: $PropType['integer'] | undefined;
+    readonly handlerVersion: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'HasReadPath'
+     *   display name: 'LastInvokedAt'
      */
-    readonly hasReadPath: $PropType['boolean'] | undefined;
+    readonly lastInvokedAt: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'LastVerifiedTimestamp'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly lastVerifiedTimestamp: $PropType['timestamp'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'ReadPathActive'
+     */
+    readonly readPathActive: $PropType['boolean'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -130,7 +160,7 @@ export interface CommandHandler extends $ObjectTypeDefinition {
     strictProps: CommandHandler.StrictProps;
     requiredProps: 'entityId';
     apiName: 'CommandHandler';
-    description: 'A registered command handler in the app.ts entrypoint, mapping a CLI command name to its implementation status.';
+    description: 'A registered handler that processes a specific command within the Itonami sense application runtime.';
     displayName: 'Command Handler';
     icon: {
       type: 'blueprint';
@@ -139,18 +169,31 @@ export interface CommandHandler extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      handledModules: $ObjectMetadata.Link<ComputeModule, true>;
+      computeModules: $ObjectMetadata.Link<ComputeModule, false>;
+      processedRuns: $ObjectMetadata.Link<SensorFusionRun, true>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
     properties: {
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'ClaimVerified'
+       */
+      claimVerified: $PropertyDef<'boolean', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -190,21 +233,33 @@ export interface CommandHandler extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'HandlerSourceLine'
+       *   display name: 'HandlerVersion'
        */
-      handlerSourceLine: $PropertyDef<'integer', 'nullable', 'single'>;
+      handlerVersion: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'HasReadPath'
+       *   display name: 'LastInvokedAt'
        */
-      hasReadPath: $PropertyDef<'boolean', 'nullable', 'single'>;
+      lastInvokedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'LastVerifiedTimestamp'
+       *   display name: 'OntologyVerificationState'
        */
-      lastVerifiedTimestamp: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'ReadPathActive'
+       */
+      readPathActive: $PropertyDef<'boolean', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *

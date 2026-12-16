@@ -1,8 +1,6 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
-import type { SensorFusionRun } from './SensorFusionRun.js';
-import type { BlueprintRegistryEntry } from './BlueprintRegistryEntry.js';
 import type { CommandHandler } from './CommandHandler.js';
 import type {
   PropertyKeys as $PropertyKeys,
@@ -19,25 +17,33 @@ import type {
 
 export namespace ComputeModule {
   export type PropertyKeys =
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'isRegistered'
-    | 'lastBuildTimestamp'
+    | 'isActive'
+    | 'memoryLimitMb'
     | 'moduleName'
-    | 'pipelineStage'
+    | 'moduleVersion'
+    | 'ontologyVerificationState'
+    | 'registeredAt'
+    | 'repositoryAnchorId'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly executedRuns: $SingleLinkAccessor<SensorFusionRun>;
-    readonly handlingHandler: $SingleLinkAccessor<CommandHandler>;
-    readonly registeredEntries: BlueprintRegistryEntry.ObjectSet;
+    readonly assignedHandlers: CommandHandler.ObjectSet;
   }
 
   export interface Props {
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -71,15 +77,15 @@ export namespace ComputeModule {
     /**
      *   property status: active
      *
-     *   display name: 'IsRegistered'
+     *   display name: 'IsActive'
      */
-    readonly isRegistered: $PropType['boolean'] | undefined;
+    readonly isActive: $PropType['boolean'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'LastBuildTimestamp'
+     *   display name: 'MemoryLimitMb'
      */
-    readonly lastBuildTimestamp: $PropType['timestamp'] | undefined;
+    readonly memoryLimitMb: $PropType['integer'] | undefined;
     /**
      *   property status: active
      *
@@ -89,9 +95,27 @@ export namespace ComputeModule {
     /**
      *   property status: active
      *
-     *   display name: 'PipelineStage'
+     *   display name: 'ModuleVersion'
      */
-    readonly pipelineStage: $PropType['integer'] | undefined;
+    readonly moduleVersion: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'OntologyVerificationState'
+     */
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RegisteredAt'
+     */
+    readonly registeredAt: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -134,7 +158,7 @@ export interface ComputeModule extends $ObjectTypeDefinition {
     strictProps: ComputeModule.StrictProps;
     requiredProps: 'entityId';
     apiName: 'ComputeModule';
-    description: 'A Rust WASM compute module registered in the itonami blueprint, responsible for a specific stage of the reconstruction pipeline.';
+    description: 'A WASM-based compute module registered in the Itonami sense pipeline for processing sensor data.';
     displayName: 'Compute Module';
     icon: {
       type: 'blueprint';
@@ -143,20 +167,24 @@ export interface ComputeModule extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      executedRuns: $ObjectMetadata.Link<SensorFusionRun, false>;
-      handlingHandler: $ObjectMetadata.Link<CommandHandler, false>;
-      registeredEntries: $ObjectMetadata.Link<BlueprintRegistryEntry, true>;
+      assignedHandlers: $ObjectMetadata.Link<CommandHandler, true>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
     properties: {
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -190,15 +218,15 @@ export interface ComputeModule extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'IsRegistered'
+       *   display name: 'IsActive'
        */
-      isRegistered: $PropertyDef<'boolean', 'nullable', 'single'>;
+      isActive: $PropertyDef<'boolean', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'LastBuildTimestamp'
+       *   display name: 'MemoryLimitMb'
        */
-      lastBuildTimestamp: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      memoryLimitMb: $PropertyDef<'integer', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -208,9 +236,27 @@ export interface ComputeModule extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'PipelineStage'
+       *   display name: 'ModuleVersion'
        */
-      pipelineStage: $PropertyDef<'integer', 'nullable', 'single'>;
+      moduleVersion: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'OntologyVerificationState'
+       */
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RegisteredAt'
+       */
+      registeredAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *

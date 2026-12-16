@@ -1,9 +1,12 @@
 import {
+  type InterfaceType,
+  type ObjectType,
+  OntologyEntityTypeEnum,
   defineCreateObjectAction,
-  defineInterface,
   defineLink,
   defineObject,
-  defineSharedPropertyType,
+  importOntologyEntity,
+  importSharedPropertyType,
 } from "@osdk/maker";
 
 const str = () => ({ type: "string" as const });
@@ -31,96 +34,142 @@ const reqChoice = (values: readonly string[]) => ({
   allowedValues: oneOf(values),
 });
 
-export const sptValidationDigest = defineSharedPropertyType({
+// Canonical SharedPropertyTypes imported from com-junkawasaki/west-manifest governance-core (zero local duplication)
+export const sptValidationDigest = importSharedPropertyType({
   apiName: "validationDigest",
-  displayName: "Validation Digest",
-  type: "string",
-  description: "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
+  packageName: "gov",
+  typeHint: "string",
 });
-export const sptExecutionMode = defineSharedPropertyType({
+export const sptExecutionMode = importSharedPropertyType({
   apiName: "executionMode",
-  displayName: "Execution Mode",
-  type: "string",
-  description: "Palantir OSDK governed execution mode.",
+  packageName: "gov",
+  typeHint: "string",
 });
-export const sptEgressPermitted = defineSharedPropertyType({
+export const sptEgressPermitted = importSharedPropertyType({
   apiName: "egressPermitted",
-  displayName: "Egress Permitted",
-  type: "boolean",
-  description: "Green-Cross ADR-2608130100 egress posture (false by default).",
+  packageName: "gov",
+  typeHint: "boolean",
 });
-export const sptGovernanceStatus = defineSharedPropertyType({
+export const sptGovernanceStatus = importSharedPropertyType({
   apiName: "governanceStatus",
-  displayName: "Governance Status",
-  type: "string",
-  description: "Fail-closed OSDK governance state.",
+  packageName: "gov",
+  typeHint: "string",
 });
 
-export const domainGovernedArtifact = defineInterface({
-  apiName: "DomainGovernedArtifact",
-  displayName: "DomainGovernedArtifact",
-  description: "Common governed interface for cloud-itonami/app-itonami-sense under ADR-2608130100 and ADR-0093.",
-  properties: {
-    validationDigest: sptValidationDigest,
-    executionMode: sptExecutionMode,
-    egressPermitted: sptEgressPermitted,
-    governanceStatus: sptGovernanceStatus,
+// Canonical InterfaceType imported from west-manifest.governance-core
+export const extDomainGovernedArtifact = {
+  __type: OntologyEntityTypeEnum.INTERFACE_TYPE,
+  apiName: "gov.DomainGovernedArtifact",
+  displayMetadata: {
+    displayName: "DomainGovernedArtifact",
+    description: "Canonical governed artifact interface imported from west-manifest governance-core.",
   },
-});
+  status: { type: "active" as const },
+  extendsInterfaces: [],
+  links: [],
+  propertiesV2: {
+    "gov.validationDigest": { required: true, sharedPropertyType: sptValidationDigest },
+    "gov.executionMode": { required: true, sharedPropertyType: sptExecutionMode },
+    "gov.egressPermitted": { required: true, sharedPropertyType: sptEgressPermitted },
+    "gov.governanceStatus": { required: true, sharedPropertyType: sptGovernanceStatus },
+  },
+  propertiesV3: {
+    "gov.validationDigest": { required: true, sharedPropertyType: sptValidationDigest },
+    "gov.executionMode": { required: true, sharedPropertyType: sptExecutionMode },
+    "gov.egressPermitted": { required: true, sharedPropertyType: sptEgressPermitted },
+    "gov.governanceStatus": { required: true, sharedPropertyType: sptGovernanceStatus },
+  },
+} as const;
+importOntologyEntity(extDomainGovernedArtifact as unknown as Parameters<typeof importOntologyEntity>[0]);
+
+// Canonical parent ObjectTypes imported for cross-ontology defineLink
+export const extRepositoryAnchor = {
+  __type: OntologyEntityTypeEnum.OBJECT_TYPE,
+  apiName: "gov.RepositoryAnchor",
+  displayName: "Repository Anchor",
+  pluralDisplayName: "Repository Anchors",
+  primaryKeyPropertyApiName: "repoId",
+  titlePropertyApiName: "repoId",
+  properties: [
+    { apiName: "repoId", type: "string", displayName: "Repository ID" },
+    { apiName: "org", type: "string", displayName: "Owned Organization" },
+    { apiName: "verificationState", type: "string", displayName: "Verification State" },
+  ],
+} as const;
+importOntologyEntity(extRepositoryAnchor as unknown as Parameters<typeof importOntologyEntity>[0]);
+
+export const extCanonicalParent = {
+  __type: OntologyEntityTypeEnum.OBJECT_TYPE,
+  apiName: "oac.SekaiShushuDomain",
+  displayName: "Sekai Shushu Domain",
+  pluralDisplayName: "Sekai Shushu Domains",
+  primaryKeyPropertyApiName: "domainId",
+  titlePropertyApiName: "domainId",
+  properties: [
+    { apiName: "domainId", type: "string", displayName: "Canonical Parent ID" },
+    { apiName: "canonicalCode", type: "string", displayName: "Canonical Code" },
+  ],
+} as const;
+importOntologyEntity(extCanonicalParent as unknown as Parameters<typeof importOntologyEntity>[0]);
 
 const interfaceMapping = [
   {
-    implements: domainGovernedArtifact,
+    implements: extDomainGovernedArtifact as unknown as InterfaceType,
     propertyMapping: [
-      { interfaceProperty: "validationDigest", mapsTo: "validationDigest" },
-      { interfaceProperty: "executionMode", mapsTo: "executionMode" },
-      { interfaceProperty: "egressPermitted", mapsTo: "egressPermitted" },
-      { interfaceProperty: "governanceStatus", mapsTo: "governanceStatus" },
+      { interfaceProperty: "gov.validationDigest", mapsTo: "validationDigest" },
+      { interfaceProperty: "gov.executionMode", mapsTo: "executionMode" },
+      { interfaceProperty: "gov.egressPermitted", mapsTo: "egressPermitted" },
+      { interfaceProperty: "gov.governanceStatus", mapsTo: "governanceStatus" },
     ],
   },
 ];
-
-export const objSensorFusionRun = defineObject({
-  apiName: "SensorFusionRun",
-  displayName: "Sensor Fusion Run",
-  pluralDisplayName: "Sensor Fusion Runs",
-  description: "A single execution of the sensor-fusion pipeline combining LiDAR, photogrammetry, and IMU data into a fused point cloud.",
-  primaryKeyPropertyApiName: "entityId",
-  titlePropertyApiName: "entityId",
-  implementsInterfaces: interfaceMapping,
-  properties: {
-    entityId: str(),
-    runTimestamp: ts(),
-    sensorCount: int(),
-    fusionQualityScore: dbl(),
-    isCompleted: bool(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
-    createdAt: ts(),
-    updatedAt: ts(),
-  },
-});
 
 export const objPointCloudDataset = defineObject({
   apiName: "PointCloudDataset",
   displayName: "Point Cloud Dataset",
   pluralDisplayName: "Point Cloud Datasets",
-  description: "A fused or raw point cloud artifact produced by a sensor fusion run, representing spatial geometry of a building or site.",
+  description: "A LiDAR or photogrammetric point cloud capture used as input to sensor-fusion reconstruction.",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
     entityId: str(),
-    datasetName: str(),
+    captureTimestamp: ts(),
+    sensorType: str(),
     pointCount: int(),
-    boundingVolumeM3: dbl(),
-    acquisitionTimestamp: ts(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    spatialResolutionMeters: dbl(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
+    createdAt: ts(),
+    updatedAt: ts(),
+  },
+});
+
+export const objSensorFusionRun = defineObject({
+  apiName: "SensorFusionRun",
+  displayName: "Sensor Fusion Run",
+  pluralDisplayName: "Sensor Fusion Runs",
+  description: "An orchestrated execution of multi-sensor fusion producing a 3D reconstruction artifact.",
+  primaryKeyPropertyApiName: "entityId",
+  titlePropertyApiName: "entityId",
+  implementsInterfaces: interfaceMapping,
+  properties: {
+    entityId: str(),
+    startedAt: ts(),
+    completedAt: ts(),
+    reconstructionQualityScore: dbl(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -130,20 +179,24 @@ export const objBuildingReconstruction = defineObject({
   apiName: "BuildingReconstruction",
   displayName: "Building Reconstruction",
   pluralDisplayName: "Building Reconstructions",
-  description: "A 3D mesh or BIM artifact reconstructed from point cloud data, representing the final geometric model of a building.",
+  description: "A 3D geometric model of a building produced by a sensor-fusion run.",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
     entityId: str(),
-    reconstructionName: str(),
-    meshFaceCount: int(),
-    structuralAccuracy: dbl(),
-    isApproved: bool(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    reconstructedAt: ts(),
+    buildingHeightMeters: dbl(),
+    floorCount: int(),
+    isicRev5Code: str(),
+    validationPassed: bool(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -153,43 +206,24 @@ export const objComputeModule = defineObject({
   apiName: "ComputeModule",
   displayName: "Compute Module",
   pluralDisplayName: "Compute Modules",
-  description: "A Rust WASM compute module registered in the itonami blueprint, responsible for a specific stage of the reconstruction pipeline.",
+  description: "A WASM-based compute module registered in the Itonami sense pipeline for processing sensor data.",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
     entityId: str(),
     moduleName: str(),
-    pipelineStage: int(),
-    isRegistered: bool(),
-    lastBuildTimestamp: ts(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
-    createdAt: ts(),
-    updatedAt: ts(),
-  },
-});
-
-export const objBlueprintRegistryEntry = defineObject({
-  apiName: "BlueprintRegistryEntry",
-  displayName: "Blueprint Registry Entry",
-  pluralDisplayName: "Blueprint Registry Entrys",
-  description: "A record in the itonami blueprint registry mapping a domain slug to its ISIC Rev.5 classification and metadata.",
-  primaryKeyPropertyApiName: "entityId",
-  titlePropertyApiName: "entityId",
-  implementsInterfaces: interfaceMapping,
-  properties: {
-    entityId: str(),
-    domainSlug: str(),
-    isicRev5Code: str(),
-    waveNumber: int(),
-    registrationTimestamp: ts(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    registeredAt: ts(),
+    moduleVersion: str(),
+    isActive: bool(),
+    memoryLimitMb: int(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -199,151 +233,228 @@ export const objCommandHandler = defineObject({
   apiName: "CommandHandler",
   displayName: "Command Handler",
   pluralDisplayName: "Command Handlers",
-  description: "A registered command handler in the app.ts entrypoint, mapping a CLI command name to its implementation status.",
+  description: "A registered handler that processes a specific command within the Itonami sense application runtime.",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
     entityId: str(),
     commandName: str(),
-    hasReadPath: bool(),
-    handlerSourceLine: int(),
-    lastVerifiedTimestamp: ts(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    handlerVersion: str(),
+    readPathActive: bool(),
+    claimVerified: bool(),
+    lastInvokedAt: ts(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
 });
 
-export const linkProducesPointCloud = defineLink({
-  apiName: "producesPointCloud",
+export const objBlueprintRegistryEntry = defineObject({
+  apiName: "BlueprintRegistryEntry",
+  displayName: "Blueprint Registry Entry",
+  pluralDisplayName: "Blueprint Registry Entrys",
+  description: "A catalog entry in the Itonami blueprint registry describing a domain blueprint and its ISIC classification.",
+  primaryKeyPropertyApiName: "entityId",
+  titlePropertyApiName: "entityId",
+  implementsInterfaces: interfaceMapping,
+  properties: {
+    entityId: str(),
+    blueprintId: str(),
+    blueprintName: str(),
+    isicRev5Code: str(),
+    promotedAt: ts(),
+    promotionApproved: bool(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
+    createdAt: ts(),
+    updatedAt: ts(),
+  },
+});
+
+export const linkFusionRunConsumesDataset = defineLink({
+  apiName: "fusionRunConsumesDataset",
   one: {
     object: objSensorFusionRun,
     metadata: {
-      apiName: "producedDatasets",
-      displayName: "producedDatasets",
-      pluralDisplayName: "producedDatasets",
+      apiName: "consumedDatasets",
+      displayName: "consumedDatasets",
+      pluralDisplayName: "consumedDatasets",
       visibility: "NORMAL",
     },
   },
   toMany: {
     object: objPointCloudDataset,
     metadata: {
-      apiName: "producingRun",
-      displayName: "producingRun",
-      pluralDisplayName: "producingRun",
+      apiName: "fusionRuns",
+      displayName: "fusionRuns",
+      pluralDisplayName: "fusionRuns",
       visibility: "NORMAL",
     },
   },
   manyForeignKeyProperty: "entityId",
 });
 
-export const linkGeneratesReconstruction = defineLink({
-  apiName: "generatesReconstruction",
+export const linkFusionRunProducesReconstruction = defineLink({
+  apiName: "fusionRunProducesReconstruction",
   one: {
-    object: objPointCloudDataset,
+    object: objSensorFusionRun,
     metadata: {
-      apiName: "reconstructions",
-      displayName: "reconstructions",
-      pluralDisplayName: "reconstructions",
+      apiName: "producedReconstructions",
+      displayName: "producedReconstructions",
+      pluralDisplayName: "producedReconstructions",
       visibility: "NORMAL",
     },
   },
   toMany: {
     object: objBuildingReconstruction,
     metadata: {
-      apiName: "sourceDataset",
-      displayName: "sourceDataset",
-      pluralDisplayName: "sourceDataset",
+      apiName: "fusionRuns",
+      displayName: "fusionRuns",
+      pluralDisplayName: "fusionRuns",
       visibility: "NORMAL",
     },
   },
   manyForeignKeyProperty: "entityId",
 });
 
-export const linkExecutedByModule = defineLink({
-  apiName: "executedByModule",
+export const linkComputeModuleAssignedToHandler = defineLink({
+  apiName: "computeModuleAssignedToHandler",
   one: {
-    object: objSensorFusionRun,
+    object: objComputeModule,
     metadata: {
-      apiName: "executingModules",
-      displayName: "executingModules",
-      pluralDisplayName: "executingModules",
+      apiName: "assignedHandlers",
+      displayName: "assignedHandlers",
+      pluralDisplayName: "assignedHandlers",
       visibility: "NORMAL",
     },
   },
   toMany: {
-    object: objComputeModule,
+    object: objCommandHandler,
     metadata: {
-      apiName: "executedRuns",
-      displayName: "executedRuns",
-      pluralDisplayName: "executedRuns",
+      apiName: "computeModules",
+      displayName: "computeModules",
+      pluralDisplayName: "computeModules",
       visibility: "NORMAL",
     },
   },
   manyForeignKeyProperty: "entityId",
 });
 
-export const linkRegisteredInBlueprint = defineLink({
-  apiName: "registeredInBlueprint",
-  one: {
-    object: objComputeModule,
-    metadata: {
-      apiName: "registeredEntries",
-      displayName: "registeredEntries",
-      pluralDisplayName: "registeredEntries",
-      visibility: "NORMAL",
-    },
-  },
-  toMany: {
-    object: objBlueprintRegistryEntry,
-    metadata: {
-      apiName: "containingModule",
-      displayName: "containingModule",
-      pluralDisplayName: "containingModule",
-      visibility: "NORMAL",
-    },
-  },
-  manyForeignKeyProperty: "entityId",
-});
-
-export const linkHandlesCommand = defineLink({
-  apiName: "handlesCommand",
+export const linkHandlerProcessesFusionRun = defineLink({
+  apiName: "handlerProcessesFusionRun",
   one: {
     object: objCommandHandler,
     metadata: {
-      apiName: "handledModules",
-      displayName: "handledModules",
-      pluralDisplayName: "handledModules",
+      apiName: "processedRuns",
+      displayName: "processedRuns",
+      pluralDisplayName: "processedRuns",
       visibility: "NORMAL",
     },
   },
   toMany: {
-    object: objComputeModule,
+    object: objSensorFusionRun,
     metadata: {
-      apiName: "handlingHandler",
-      displayName: "handlingHandler",
-      pluralDisplayName: "handlingHandler",
+      apiName: "handlers",
+      displayName: "handlers",
+      pluralDisplayName: "handlers",
       visibility: "NORMAL",
     },
   },
   manyForeignKeyProperty: "entityId",
 });
 
-export const actionApproveReconstruction = defineCreateObjectAction({
-  objectType: objBuildingReconstruction,
-  apiName: "approve-reconstruction",
-  displayName: "Approve Reconstruction",
-  description: "Marks a building reconstruction as approved after structural accuracy review passes threshold.",
+export const linkRegistryEntryCoversReconstruction = defineLink({
+  apiName: "registryEntryCoversReconstruction",
+  one: {
+    object: objBlueprintRegistryEntry,
+    metadata: {
+      apiName: "coveredReconstructions",
+      displayName: "coveredReconstructions",
+      pluralDisplayName: "coveredReconstructions",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objBuildingReconstruction,
+    metadata: {
+      apiName: "registryEntries",
+      displayName: "registryEntries",
+      pluralDisplayName: "registryEntries",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "entityId",
+});
+
+export const linkToRepositoryAnchor = defineLink({
+  apiName: "itonamiSenseReconstructionToRepositoryAnchor",
+  one: {
+    object: extRepositoryAnchor as unknown as ObjectType,
+    metadata: {
+      apiName: "itonamiSenseReconstructionGovernedRecords",
+      displayName: "itonamiSenseReconstructionGovernedRecords",
+      pluralDisplayName: "itonamiSenseReconstructionGovernedRecords",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objPointCloudDataset,
+    metadata: {
+      apiName: "repositoryAnchor",
+      displayName: "repositoryAnchor",
+      pluralDisplayName: "repositoryAnchor",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "repositoryAnchorId",
+});
+
+export const linkToCanonicalParent = defineLink({
+  apiName: "itonamiSenseReconstructionToCanonicalParent",
+  one: {
+    object: extCanonicalParent as unknown as ObjectType,
+    metadata: {
+      apiName: "itonamiSenseReconstructionDomainItems",
+      displayName: "itonamiSenseReconstructionDomainItems",
+      pluralDisplayName: "itonamiSenseReconstructionDomainItems",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objPointCloudDataset,
+    metadata: {
+      apiName: "canonicalDomain",
+      displayName: "canonicalDomain",
+      pluralDisplayName: "canonicalDomain",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "canonicalTargetId",
+});
+
+export const actionInitiateSensorFusion = defineCreateObjectAction({
+  objectType: objSensorFusionRun,
+  apiName: "initiate-sensor-fusion",
+  displayName: "Initiate Sensor Fusion",
+  description: "Creates a new sensor fusion run from one or more point cloud datasets, setting execution mode and computing the validation digest.",
   status: "active",
   parameterConfiguration: {
     entityId: reqStr(),
-    reconstructionName: reqStr(),
-    meshFaceCount: reqInt(),
-    structuralAccuracy: reqDbl(),
+    startedAt: reqTs(),
+    completedAt: reqTs(),
+    reconstructionQualityScore: reqDbl(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -356,32 +467,13 @@ export const actionRegisterComputeModule = defineCreateObjectAction({
   objectType: objComputeModule,
   apiName: "register-compute-module",
   displayName: "Register Compute Module",
-  description: "Registers a WASM compute module in the itonami blueprint registry and links it to its parent blueprint entry.",
+  description: "Registers a new WASM compute module in the Itonami sense pipeline with version, memory limits, and activation status.",
   status: "active",
   parameterConfiguration: {
     entityId: reqStr(),
     moduleName: reqStr(),
-    pipelineStage: reqInt(),
-    isRegistered: reqBool(),
-    egressPermitted: reqBool(),
-    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
-    validationDigest: reqStr(),
-    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
-    createdAt: reqTs(),
-  },
-});
-
-export const actionInitiateSensorFusion = defineCreateObjectAction({
-  objectType: objSensorFusionRun,
-  apiName: "initiate-sensor-fusion",
-  displayName: "Initiate Sensor Fusion",
-  description: "Creates a new sensor fusion run record and associates it with the required compute modules.",
-  status: "active",
-  parameterConfiguration: {
-    entityId: reqStr(),
-    runTimestamp: reqTs(),
-    sensorCount: reqInt(),
-    fusionQualityScore: reqDbl(),
+    registeredAt: reqTs(),
+    moduleVersion: reqStr(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -394,13 +486,13 @@ export const actionVerifyHandlerClaim = defineCreateObjectAction({
   objectType: objCommandHandler,
   apiName: "verify-handler-claim",
   displayName: "Verify Handler Claim",
-  description: "Runs docs/verify-docs-claims.cljk to re-verify that a command handler's documented behavior matches its implementation.",
+  description: "Verifies the integrity claim of a command handler, updating the claimVerified property and recording verification timestamp.",
   status: "active",
   parameterConfiguration: {
     entityId: reqStr(),
     commandName: reqStr(),
-    hasReadPath: reqBool(),
-    handlerSourceLine: reqInt(),
+    handlerVersion: reqStr(),
+    readPathActive: reqBool(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -413,13 +505,32 @@ export const actionPromoteBlueprintEntry = defineCreateObjectAction({
   objectType: objBlueprintRegistryEntry,
   apiName: "promote-blueprint-entry",
   displayName: "Promote Blueprint Entry",
-  description: "Advances a blueprint registry entry to the next wave in the itonami registry rollout.",
+  description: "Promotes a blueprint registry entry to the active catalog, setting the promotionApproved flag and recording the promotion timestamp.",
   status: "active",
   parameterConfiguration: {
     entityId: reqStr(),
-    domainSlug: reqStr(),
+    blueprintId: reqStr(),
+    blueprintName: reqStr(),
     isicRev5Code: reqStr(),
-    waveNumber: reqInt(),
+    egressPermitted: reqBool(),
+    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
+    validationDigest: reqStr(),
+    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
+    createdAt: reqTs(),
+  },
+});
+
+export const actionApproveReconstruction = defineCreateObjectAction({
+  objectType: objBuildingReconstruction,
+  apiName: "approve-reconstruction",
+  displayName: "Approve Reconstruction",
+  description: "Approves a building reconstruction artifact, confirming validationPassed status and enabling downstream ISIC classification.",
+  status: "active",
+  parameterConfiguration: {
+    entityId: reqStr(),
+    reconstructedAt: reqTs(),
+    buildingHeightMeters: reqDbl(),
+    floorCount: reqInt(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),

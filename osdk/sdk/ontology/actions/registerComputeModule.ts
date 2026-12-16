@@ -11,6 +11,12 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace registerComputeModule {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
     createdAt: {
       displayName: 'CreatedAt';
       multiplicity: false;
@@ -41,17 +47,17 @@ export namespace registerComputeModule {
       nullable: false;
       type: 'string';
     };
-    isRegistered: {
-      displayName: 'IsRegistered';
-      multiplicity: false;
-      nullable: false;
-      type: 'boolean';
-    };
-    lastBuildTimestamp: {
-      displayName: 'LastBuildTimestamp';
+    isActive: {
+      displayName: 'IsActive';
       multiplicity: false;
       nullable: true;
-      type: 'timestamp';
+      type: 'boolean';
+    };
+    memoryLimitMb: {
+      displayName: 'MemoryLimitMb';
+      multiplicity: false;
+      nullable: true;
+      type: 'integer';
     };
     moduleName: {
       displayName: 'ModuleName';
@@ -59,11 +65,29 @@ export namespace registerComputeModule {
       nullable: false;
       type: 'string';
     };
-    pipelineStage: {
-      displayName: 'PipelineStage';
+    moduleVersion: {
+      displayName: 'ModuleVersion';
       multiplicity: false;
       nullable: false;
-      type: 'integer';
+      type: 'string';
+    };
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    registeredAt: {
+      displayName: 'RegisteredAt';
+      multiplicity: false;
+      nullable: false;
+      type: 'timestamp';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
     };
     updatedAt: {
       displayName: 'UpdatedAt';
@@ -80,9 +104,11 @@ export namespace registerComputeModule {
   };
 
   /**
-   * Registers a WASM compute module in the itonami blueprint registry and links it to its parent blueprint entry.
+   * Registers a new WASM compute module in the Itonami sense pipeline with version, memory limits, and activation status.
    */
   export interface Params {
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
+
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
     readonly egressPermitted: ActionParam.PrimitiveType<'boolean'>;
@@ -93,13 +119,19 @@ export namespace registerComputeModule {
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly isRegistered: ActionParam.PrimitiveType<'boolean'>;
+    readonly isActive?: ActionParam.PrimitiveType<'boolean'> | null;
 
-    readonly lastBuildTimestamp?: ActionParam.PrimitiveType<'timestamp'> | null;
+    readonly memoryLimitMb?: ActionParam.PrimitiveType<'integer'> | null;
 
     readonly moduleName: ActionParam.PrimitiveType<'string'>;
 
-    readonly pipelineStage: ActionParam.PrimitiveType<'integer'>;
+    readonly moduleVersion: ActionParam.PrimitiveType<'string'>;
+
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly registeredAt: ActionParam.PrimitiveType<'timestamp'>;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -109,7 +141,7 @@ export namespace registerComputeModule {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Registers a WASM compute module in the itonami blueprint registry and links it to its parent blueprint entry.
+     * Registers a new WASM compute module in the Itonami sense pipeline with version, memory limits, and activation status.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: registerComputeModule.Params,
@@ -124,28 +156,32 @@ export namespace registerComputeModule {
 }
 
 /**
- * Registers a WASM compute module in the itonami blueprint registry and links it to its parent blueprint entry.
+ * Registers a new WASM compute module in the Itonami sense pipeline with version, memory limits, and activation status.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"boolean">} isRegistered
- * @param {ActionParam.PrimitiveType<"timestamp">} [lastBuildTimestamp]
+ * @param {ActionParam.PrimitiveType<"boolean">} [isActive]
+ * @param {ActionParam.PrimitiveType<"integer">} [memoryLimitMb]
  * @param {ActionParam.PrimitiveType<"string">} moduleName
- * @param {ActionParam.PrimitiveType<"integer">} pipelineStage
+ * @param {ActionParam.PrimitiveType<"string">} moduleVersion
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"timestamp">} registeredAt
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
 export interface registerComputeModule extends ActionDefinition<registerComputeModule.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'registerComputeModule';
-    description: 'Registers a WASM compute module in the itonami blueprint registry and links it to its parent blueprint entry.';
+    description: 'Registers a new WASM compute module in the Itonami sense pipeline with version, memory limits, and activation status.';
     displayName: 'Register Compute Module';
     modifiedEntities: {
       ComputeModule: {
