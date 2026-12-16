@@ -11,6 +11,18 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace verifyHandlerClaim {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    claimVerified: {
+      displayName: 'ClaimVerified';
+      multiplicity: false;
+      nullable: true;
+      type: 'boolean';
+    };
     commandName: {
       displayName: 'CommandName';
       multiplicity: false;
@@ -47,23 +59,35 @@ export namespace verifyHandlerClaim {
       nullable: false;
       type: 'string';
     };
-    handlerSourceLine: {
-      displayName: 'HandlerSourceLine';
+    handlerVersion: {
+      displayName: 'HandlerVersion';
       multiplicity: false;
       nullable: false;
-      type: 'integer';
+      type: 'string';
     };
-    hasReadPath: {
-      displayName: 'HasReadPath';
+    lastInvokedAt: {
+      displayName: 'LastInvokedAt';
+      multiplicity: false;
+      nullable: true;
+      type: 'timestamp';
+    };
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    readPathActive: {
+      displayName: 'ReadPathActive';
       multiplicity: false;
       nullable: false;
       type: 'boolean';
     };
-    lastVerifiedTimestamp: {
-      displayName: 'LastVerifiedTimestamp';
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
       multiplicity: false;
       nullable: true;
-      type: 'timestamp';
+      type: 'string';
     };
     updatedAt: {
       displayName: 'UpdatedAt';
@@ -80,9 +104,13 @@ export namespace verifyHandlerClaim {
   };
 
   /**
-   * Runs docs/verify-docs-claims.cljk to re-verify that a command handler's documented behavior matches its implementation.
+   * Verifies the integrity claim of a command handler, updating the claimVerified property and recording verification timestamp.
    */
   export interface Params {
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly claimVerified?: ActionParam.PrimitiveType<'boolean'> | null;
+
     readonly commandName: ActionParam.PrimitiveType<'string'>;
 
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
@@ -95,11 +123,15 @@ export namespace verifyHandlerClaim {
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly handlerSourceLine: ActionParam.PrimitiveType<'integer'>;
+    readonly handlerVersion: ActionParam.PrimitiveType<'string'>;
 
-    readonly hasReadPath: ActionParam.PrimitiveType<'boolean'>;
+    readonly lastInvokedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
-    readonly lastVerifiedTimestamp?: ActionParam.PrimitiveType<'timestamp'> | null;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly readPathActive: ActionParam.PrimitiveType<'boolean'>;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -109,7 +141,7 @@ export namespace verifyHandlerClaim {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Runs docs/verify-docs-claims.cljk to re-verify that a command handler's documented behavior matches its implementation.
+     * Verifies the integrity claim of a command handler, updating the claimVerified property and recording verification timestamp.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: verifyHandlerClaim.Params,
@@ -124,28 +156,32 @@ export namespace verifyHandlerClaim {
 }
 
 /**
- * Runs docs/verify-docs-claims.cljk to re-verify that a command handler's documented behavior matches its implementation.
+ * Verifies the integrity claim of a command handler, updating the claimVerified property and recording verification timestamp.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
+ * @param {ActionParam.PrimitiveType<"boolean">} [claimVerified]
  * @param {ActionParam.PrimitiveType<"string">} commandName
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"integer">} handlerSourceLine
- * @param {ActionParam.PrimitiveType<"boolean">} hasReadPath
- * @param {ActionParam.PrimitiveType<"timestamp">} [lastVerifiedTimestamp]
+ * @param {ActionParam.PrimitiveType<"string">} handlerVersion
+ * @param {ActionParam.PrimitiveType<"timestamp">} [lastInvokedAt]
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"boolean">} readPathActive
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
 export interface verifyHandlerClaim extends ActionDefinition<verifyHandlerClaim.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'verifyHandlerClaim';
-    description: "Runs docs/verify-docs-claims.cljk to re-verify that a command handler's documented behavior matches its implementation.";
+    description: 'Verifies the integrity claim of a command handler, updating the claimVerified property and recording verification timestamp.';
     displayName: 'Verify Handler Claim';
     modifiedEntities: {
       CommandHandler: {

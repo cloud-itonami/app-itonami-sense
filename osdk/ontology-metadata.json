@@ -2,7 +2,7 @@
   "actionTypes": {
     "approve-reconstruction": {
       "apiName": "approve-reconstruction",
-      "description": "Marks a building reconstruction as approved after structural accuracy review passes threshold.",
+      "description": "Approves a building reconstruction artifact, confirming validationPassed status and enabling downstream ISIC classification.",
       "displayName": "Approve Reconstruction",
       "operations": [
         {
@@ -11,6 +11,24 @@
         }
       ],
       "parameters": {
+        "buildingHeightMeters": {
+          "dataType": {
+            "type": "double"
+          },
+          "description": "",
+          "displayName": "BuildingHeightMeters",
+          "required": true,
+          "typeClasses": []
+        },
+        "canonicalTargetId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CanonicalTargetId",
+          "required": false,
+          "typeClasses": []
+        },
         "createdAt": {
           "dataType": {
             "type": "timestamp"
@@ -65,6 +83,15 @@
             }
           }
         },
+        "floorCount": {
+          "dataType": {
+            "type": "integer"
+          },
+          "description": "",
+          "displayName": "FloorCount",
+          "required": true,
+          "typeClasses": []
+        },
         "governanceStatus": {
           "dataType": {
             "type": "string"
@@ -100,40 +127,40 @@
             }
           }
         },
-        "isApproved": {
-          "dataType": {
-            "type": "boolean"
-          },
-          "description": "",
-          "displayName": "IsApproved",
-          "required": false,
-          "typeClasses": []
-        },
-        "meshFaceCount": {
-          "dataType": {
-            "type": "integer"
-          },
-          "description": "",
-          "displayName": "MeshFaceCount",
-          "required": true,
-          "typeClasses": []
-        },
-        "reconstructionName": {
+        "isicRev5Code": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "ReconstructionName",
+          "displayName": "IsicRev5Code",
+          "required": false,
+          "typeClasses": []
+        },
+        "ontologyVerificationState": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "OntologyVerificationState",
+          "required": false,
+          "typeClasses": []
+        },
+        "reconstructedAt": {
+          "dataType": {
+            "type": "timestamp"
+          },
+          "description": "",
+          "displayName": "ReconstructedAt",
           "required": true,
           "typeClasses": []
         },
-        "structuralAccuracy": {
+        "repositoryAnchorId": {
           "dataType": {
-            "type": "double"
+            "type": "string"
           },
           "description": "",
-          "displayName": "StructuralAccuracy",
-          "required": true,
+          "displayName": "RepositoryAnchorId",
+          "required": false,
           "typeClasses": []
         },
         "updatedAt": {
@@ -153,6 +180,15 @@
           "displayName": "ValidationDigest",
           "required": true,
           "typeClasses": []
+        },
+        "validationPassed": {
+          "dataType": {
+            "type": "boolean"
+          },
+          "description": "",
+          "displayName": "ValidationPassed",
+          "required": false,
+          "typeClasses": []
         }
       },
       "rid": "ri.action.approve-reconstruction",
@@ -160,7 +196,7 @@
     },
     "initiate-sensor-fusion": {
       "apiName": "initiate-sensor-fusion",
-      "description": "Creates a new sensor fusion run record and associates it with the required compute modules.",
+      "description": "Creates a new sensor fusion run from one or more point cloud datasets, setting execution mode and computing the validation digest.",
       "displayName": "Initiate Sensor Fusion",
       "operations": [
         {
@@ -169,6 +205,24 @@
         }
       ],
       "parameters": {
+        "canonicalTargetId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CanonicalTargetId",
+          "required": false,
+          "typeClasses": []
+        },
+        "completedAt": {
+          "dataType": {
+            "type": "timestamp"
+          },
+          "description": "",
+          "displayName": "CompletedAt",
+          "required": true,
+          "typeClasses": []
+        },
         "createdAt": {
           "dataType": {
             "type": "timestamp"
@@ -223,15 +277,6 @@
             }
           }
         },
-        "fusionQualityScore": {
-          "dataType": {
-            "type": "double"
-          },
-          "description": "",
-          "displayName": "FusionQualityScore",
-          "required": true,
-          "typeClasses": []
-        },
         "governanceStatus": {
           "dataType": {
             "type": "string"
@@ -267,30 +312,39 @@
             }
           }
         },
-        "isCompleted": {
+        "ontologyVerificationState": {
           "dataType": {
-            "type": "boolean"
+            "type": "string"
           },
           "description": "",
-          "displayName": "IsCompleted",
+          "displayName": "OntologyVerificationState",
           "required": false,
           "typeClasses": []
         },
-        "runTimestamp": {
+        "reconstructionQualityScore": {
+          "dataType": {
+            "type": "double"
+          },
+          "description": "",
+          "displayName": "ReconstructionQualityScore",
+          "required": true,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
+          "required": false,
+          "typeClasses": []
+        },
+        "startedAt": {
           "dataType": {
             "type": "timestamp"
           },
           "description": "",
-          "displayName": "RunTimestamp",
-          "required": true,
-          "typeClasses": []
-        },
-        "sensorCount": {
-          "dataType": {
-            "type": "integer"
-          },
-          "description": "",
-          "displayName": "SensorCount",
+          "displayName": "StartedAt",
           "required": true,
           "typeClasses": []
         },
@@ -318,7 +372,7 @@
     },
     "promote-blueprint-entry": {
       "apiName": "promote-blueprint-entry",
-      "description": "Advances a blueprint registry entry to the next wave in the itonami registry rollout.",
+      "description": "Promotes a blueprint registry entry to the active catalog, setting the promotionApproved flag and recording the promotion timestamp.",
       "displayName": "Promote Blueprint Entry",
       "operations": [
         {
@@ -327,21 +381,39 @@
         }
       ],
       "parameters": {
+        "blueprintId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "BlueprintId",
+          "required": true,
+          "typeClasses": []
+        },
+        "blueprintName": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "BlueprintName",
+          "required": true,
+          "typeClasses": []
+        },
+        "canonicalTargetId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CanonicalTargetId",
+          "required": false,
+          "typeClasses": []
+        },
         "createdAt": {
           "dataType": {
             "type": "timestamp"
           },
           "description": "",
           "displayName": "CreatedAt",
-          "required": true,
-          "typeClasses": []
-        },
-        "domainSlug": {
-          "dataType": {
-            "type": "string"
-          },
-          "description": "",
-          "displayName": "DomainSlug",
           "required": true,
           "typeClasses": []
         },
@@ -434,12 +506,39 @@
           "required": true,
           "typeClasses": []
         },
-        "registrationTimestamp": {
+        "ontologyVerificationState": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "OntologyVerificationState",
+          "required": false,
+          "typeClasses": []
+        },
+        "promotedAt": {
           "dataType": {
             "type": "timestamp"
           },
           "description": "",
-          "displayName": "RegistrationTimestamp",
+          "displayName": "PromotedAt",
+          "required": false,
+          "typeClasses": []
+        },
+        "promotionApproved": {
+          "dataType": {
+            "type": "boolean"
+          },
+          "description": "",
+          "displayName": "PromotionApproved",
+          "required": false,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
           "required": false,
           "typeClasses": []
         },
@@ -460,15 +559,6 @@
           "displayName": "ValidationDigest",
           "required": true,
           "typeClasses": []
-        },
-        "waveNumber": {
-          "dataType": {
-            "type": "integer"
-          },
-          "description": "",
-          "displayName": "WaveNumber",
-          "required": true,
-          "typeClasses": []
         }
       },
       "rid": "ri.action.promote-blueprint-entry",
@@ -476,7 +566,7 @@
     },
     "register-compute-module": {
       "apiName": "register-compute-module",
-      "description": "Registers a WASM compute module in the itonami blueprint registry and links it to its parent blueprint entry.",
+      "description": "Registers a new WASM compute module in the Itonami sense pipeline with version, memory limits, and activation status.",
       "displayName": "Register Compute Module",
       "operations": [
         {
@@ -485,6 +575,15 @@
         }
       ],
       "parameters": {
+        "canonicalTargetId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CanonicalTargetId",
+          "required": false,
+          "typeClasses": []
+        },
         "createdAt": {
           "dataType": {
             "type": "timestamp"
@@ -574,21 +673,21 @@
             }
           }
         },
-        "isRegistered": {
+        "isActive": {
           "dataType": {
             "type": "boolean"
           },
           "description": "",
-          "displayName": "IsRegistered",
-          "required": true,
+          "displayName": "IsActive",
+          "required": false,
           "typeClasses": []
         },
-        "lastBuildTimestamp": {
+        "memoryLimitMb": {
           "dataType": {
-            "type": "timestamp"
+            "type": "integer"
           },
           "description": "",
-          "displayName": "LastBuildTimestamp",
+          "displayName": "MemoryLimitMb",
           "required": false,
           "typeClasses": []
         },
@@ -601,13 +700,40 @@
           "required": true,
           "typeClasses": []
         },
-        "pipelineStage": {
+        "moduleVersion": {
           "dataType": {
-            "type": "integer"
+            "type": "string"
           },
           "description": "",
-          "displayName": "PipelineStage",
+          "displayName": "ModuleVersion",
           "required": true,
+          "typeClasses": []
+        },
+        "ontologyVerificationState": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "OntologyVerificationState",
+          "required": false,
+          "typeClasses": []
+        },
+        "registeredAt": {
+          "dataType": {
+            "type": "timestamp"
+          },
+          "description": "",
+          "displayName": "RegisteredAt",
+          "required": true,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
+          "required": false,
           "typeClasses": []
         },
         "updatedAt": {
@@ -634,7 +760,7 @@
     },
     "verify-handler-claim": {
       "apiName": "verify-handler-claim",
-      "description": "Runs docs/verify-docs-claims.cljk to re-verify that a command handler's documented behavior matches its implementation.",
+      "description": "Verifies the integrity claim of a command handler, updating the claimVerified property and recording verification timestamp.",
       "displayName": "Verify Handler Claim",
       "operations": [
         {
@@ -643,6 +769,24 @@
         }
       ],
       "parameters": {
+        "canonicalTargetId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CanonicalTargetId",
+          "required": false,
+          "typeClasses": []
+        },
+        "claimVerified": {
+          "dataType": {
+            "type": "boolean"
+          },
+          "description": "",
+          "displayName": "ClaimVerified",
+          "required": false,
+          "typeClasses": []
+        },
         "commandName": {
           "dataType": {
             "type": "string"
@@ -741,30 +885,48 @@
             }
           }
         },
-        "handlerSourceLine": {
+        "handlerVersion": {
           "dataType": {
-            "type": "integer"
+            "type": "string"
           },
           "description": "",
-          "displayName": "HandlerSourceLine",
+          "displayName": "HandlerVersion",
           "required": true,
           "typeClasses": []
         },
-        "hasReadPath": {
-          "dataType": {
-            "type": "boolean"
-          },
-          "description": "",
-          "displayName": "HasReadPath",
-          "required": true,
-          "typeClasses": []
-        },
-        "lastVerifiedTimestamp": {
+        "lastInvokedAt": {
           "dataType": {
             "type": "timestamp"
           },
           "description": "",
-          "displayName": "LastVerifiedTimestamp",
+          "displayName": "LastInvokedAt",
+          "required": false,
+          "typeClasses": []
+        },
+        "ontologyVerificationState": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "OntologyVerificationState",
+          "required": false,
+          "typeClasses": []
+        },
+        "readPathActive": {
+          "dataType": {
+            "type": "boolean"
+          },
+          "description": "",
+          "displayName": "ReadPathActive",
+          "required": true,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
           "required": false,
           "typeClasses": []
         },
@@ -793,117 +955,109 @@
   },
   "actionTypesFullMetadata": {},
   "interfaceTypes": {
-    "DomainGovernedArtifact": {
+    "gov.DomainGovernedArtifact": {
       "allExtendsInterfaces": [],
       "allLinks": {},
       "allProperties": {
-        "egressPermitted": {
-          "apiName": "egressPermitted",
+        "gov.egressPermitted": {
+          "apiName": "gov.egressPermitted",
           "dataType": {
             "type": "boolean"
           },
-          "description": "Green-Cross ADR-2608130100 egress posture (false by default).",
-          "displayName": "Egress Permitted",
+          "displayName": "gov.egressPermitted",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.egressPermitted",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.egressPermitted",
           "typeClasses": []
         },
-        "executionMode": {
-          "apiName": "executionMode",
+        "gov.executionMode": {
+          "apiName": "gov.executionMode",
           "dataType": {
             "type": "string"
           },
-          "description": "Palantir OSDK governed execution mode.",
-          "displayName": "Execution Mode",
+          "displayName": "gov.executionMode",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.executionMode",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.executionMode",
           "typeClasses": []
         },
-        "governanceStatus": {
-          "apiName": "governanceStatus",
+        "gov.governanceStatus": {
+          "apiName": "gov.governanceStatus",
           "dataType": {
             "type": "string"
           },
-          "description": "Fail-closed OSDK governance state.",
-          "displayName": "Governance Status",
+          "displayName": "gov.governanceStatus",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.governanceStatus",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.governanceStatus",
           "typeClasses": []
         },
-        "validationDigest": {
-          "apiName": "validationDigest",
+        "gov.validationDigest": {
+          "apiName": "gov.validationDigest",
           "dataType": {
             "type": "string"
           },
-          "description": "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
-          "displayName": "Validation Digest",
+          "displayName": "gov.validationDigest",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.validationDigest",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.validationDigest",
           "typeClasses": []
         }
       },
       "allPropertiesV2": {},
-      "apiName": "DomainGovernedArtifact",
-      "description": "Common governed interface for cloud-itonami/app-itonami-sense under ADR-2608130100 and ADR-0093.",
+      "apiName": "gov.DomainGovernedArtifact",
+      "description": "Canonical governed artifact interface imported from west-manifest governance-core.",
       "displayName": "DomainGovernedArtifact",
       "extendsInterfaces": [],
       "implementedByObjectTypes": [],
       "links": {},
       "properties": {
-        "egressPermitted": {
-          "apiName": "egressPermitted",
+        "gov.egressPermitted": {
+          "apiName": "gov.egressPermitted",
           "dataType": {
             "type": "boolean"
           },
-          "description": "Green-Cross ADR-2608130100 egress posture (false by default).",
-          "displayName": "Egress Permitted",
+          "displayName": "gov.egressPermitted",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.egressPermitted",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.egressPermitted",
           "typeClasses": []
         },
-        "executionMode": {
-          "apiName": "executionMode",
+        "gov.executionMode": {
+          "apiName": "gov.executionMode",
           "dataType": {
             "type": "string"
           },
-          "description": "Palantir OSDK governed execution mode.",
-          "displayName": "Execution Mode",
+          "displayName": "gov.executionMode",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.executionMode",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.executionMode",
           "typeClasses": []
         },
-        "governanceStatus": {
-          "apiName": "governanceStatus",
+        "gov.governanceStatus": {
+          "apiName": "gov.governanceStatus",
           "dataType": {
             "type": "string"
           },
-          "description": "Fail-closed OSDK governance state.",
-          "displayName": "Governance Status",
+          "displayName": "gov.governanceStatus",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.governanceStatus",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.governanceStatus",
           "typeClasses": []
         },
-        "validationDigest": {
-          "apiName": "validationDigest",
+        "gov.validationDigest": {
+          "apiName": "gov.validationDigest",
           "dataType": {
             "type": "string"
           },
-          "description": "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
-          "displayName": "Validation Digest",
+          "displayName": "gov.validationDigest",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.validationDigest",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.validationDigest",
           "typeClasses": []
         }
       },
       "propertiesV2": {},
-      "rid": "ri.interface.DomainGovernedArtifact"
+      "rid": "ri.interface.gov.DomainGovernedArtifact"
     }
   },
   "objectTypes": {
     "BlueprintRegistryEntry": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -912,12 +1066,11 @@
       },
       "linkTypes": [
         {
-          "apiName": "containingModule",
-          "cardinality": "ONE",
-          "displayName": "containingModule",
-          "foreignKeyPropertyApiName": "entityId",
-          "linkTypeRid": "ri.ComputeModule.registered-in-blueprint.BlueprintRegistryEntry",
-          "objectTypeApiName": "ComputeModule",
+          "apiName": "coveredReconstructions",
+          "cardinality": "MANY",
+          "displayName": "coveredReconstructions",
+          "linkTypeRid": "ri.BlueprintRegistryEntry.registry-entry-covers-reconstruction.BuildingReconstruction",
+          "objectTypeApiName": "BuildingReconstruction",
           "status": "ACTIVE"
         }
       ],
@@ -925,7 +1078,7 @@
         "aliases": [],
         "apiName": "BlueprintRegistryEntry",
         "datasources": [],
-        "description": "A record in the itonami blueprint registry mapping a domain slug to its ISIC Rev.5 classification and metadata.",
+        "description": "A catalog entry in the Itonami blueprint registry describing a domain blueprint and its ISIC classification.",
         "displayName": "Blueprint Registry Entry",
         "icon": {
           "color": "#2D72D2",
@@ -935,24 +1088,48 @@
         "pluralDisplayName": "",
         "primaryKey": "entityId",
         "properties": {
-          "createdAt": {
+          "blueprintId": {
             "dataType": {
-              "type": "timestamp"
+              "type": "string"
             },
-            "displayName": "CreatedAt",
-            "rid": "ri.BlueprintRegistryEntry.createdAt",
+            "displayName": "BlueprintId",
+            "rid": "ri.BlueprintRegistryEntry.blueprintId",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "domainSlug": {
+          "blueprintName": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "DomainSlug",
-            "rid": "ri.BlueprintRegistryEntry.domainSlug",
+            "displayName": "BlueprintName",
+            "rid": "ri.BlueprintRegistryEntry.blueprintName",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "canonicalTargetId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.BlueprintRegistryEntry.canonicalTargetId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "createdAt": {
+            "dataType": {
+              "type": "timestamp"
+            },
+            "displayName": "CreatedAt",
+            "rid": "ri.BlueprintRegistryEntry.createdAt",
             "status": {
               "type": "active"
             },
@@ -1019,12 +1196,48 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "registrationTimestamp": {
+          "ontologyVerificationState": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.BlueprintRegistryEntry.ontologyVerificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "promotedAt": {
             "dataType": {
               "type": "timestamp"
             },
-            "displayName": "RegistrationTimestamp",
-            "rid": "ri.BlueprintRegistryEntry.registrationTimestamp",
+            "displayName": "PromotedAt",
+            "rid": "ri.BlueprintRegistryEntry.promotedAt",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "promotionApproved": {
+            "dataType": {
+              "type": "boolean"
+            },
+            "displayName": "PromotionApproved",
+            "rid": "ri.BlueprintRegistryEntry.promotionApproved",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.BlueprintRegistryEntry.repositoryAnchorId",
             "status": {
               "type": "active"
             },
@@ -1054,18 +1267,6 @@
             },
             "typeClasses": [],
             "visibility": "NORMAL"
-          },
-          "waveNumber": {
-            "dataType": {
-              "type": "integer"
-            },
-            "displayName": "WaveNumber",
-            "rid": "ri.BlueprintRegistryEntry.waveNumber",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
           }
         },
         "rid": "ri.BlueprintRegistryEntry",
@@ -1077,7 +1278,7 @@
     "BuildingReconstruction": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1086,12 +1287,21 @@
       },
       "linkTypes": [
         {
-          "apiName": "sourceDataset",
+          "apiName": "fusionRuns",
           "cardinality": "ONE",
-          "displayName": "sourceDataset",
+          "displayName": "fusionRuns",
           "foreignKeyPropertyApiName": "entityId",
-          "linkTypeRid": "ri.PointCloudDataset.generates-reconstruction.BuildingReconstruction",
-          "objectTypeApiName": "PointCloudDataset",
+          "linkTypeRid": "ri.SensorFusionRun.fusion-run-produces-reconstruction.BuildingReconstruction",
+          "objectTypeApiName": "SensorFusionRun",
+          "status": "ACTIVE"
+        },
+        {
+          "apiName": "registryEntries",
+          "cardinality": "ONE",
+          "displayName": "registryEntries",
+          "foreignKeyPropertyApiName": "entityId",
+          "linkTypeRid": "ri.BlueprintRegistryEntry.registry-entry-covers-reconstruction.BuildingReconstruction",
+          "objectTypeApiName": "BlueprintRegistryEntry",
           "status": "ACTIVE"
         }
       ],
@@ -1099,7 +1309,7 @@
         "aliases": [],
         "apiName": "BuildingReconstruction",
         "datasources": [],
-        "description": "A 3D mesh or BIM artifact reconstructed from point cloud data, representing the final geometric model of a building.",
+        "description": "A 3D geometric model of a building produced by a sensor-fusion run.",
         "displayName": "Building Reconstruction",
         "icon": {
           "color": "#2D72D2",
@@ -1109,6 +1319,30 @@
         "pluralDisplayName": "",
         "primaryKey": "entityId",
         "properties": {
+          "buildingHeightMeters": {
+            "dataType": {
+              "type": "double"
+            },
+            "displayName": "BuildingHeightMeters",
+            "rid": "ri.BuildingReconstruction.buildingHeightMeters",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "canonicalTargetId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.BuildingReconstruction.canonicalTargetId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "createdAt": {
             "dataType": {
               "type": "timestamp"
@@ -1157,6 +1391,18 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
+          "floorCount": {
+            "dataType": {
+              "type": "integer"
+            },
+            "displayName": "FloorCount",
+            "rid": "ri.BuildingReconstruction.floorCount",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "governanceStatus": {
             "dataType": {
               "type": "string"
@@ -1169,48 +1415,48 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "isApproved": {
-            "dataType": {
-              "type": "boolean"
-            },
-            "displayName": "IsApproved",
-            "rid": "ri.BuildingReconstruction.isApproved",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
-          "meshFaceCount": {
-            "dataType": {
-              "type": "integer"
-            },
-            "displayName": "MeshFaceCount",
-            "rid": "ri.BuildingReconstruction.meshFaceCount",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
-          "reconstructionName": {
+          "isicRev5Code": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "ReconstructionName",
-            "rid": "ri.BuildingReconstruction.reconstructionName",
+            "displayName": "IsicRev5Code",
+            "rid": "ri.BuildingReconstruction.isicRev5Code",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "structuralAccuracy": {
+          "ontologyVerificationState": {
             "dataType": {
-              "type": "double"
+              "type": "string"
             },
-            "displayName": "StructuralAccuracy",
-            "rid": "ri.BuildingReconstruction.structuralAccuracy",
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.BuildingReconstruction.ontologyVerificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "reconstructedAt": {
+            "dataType": {
+              "type": "timestamp"
+            },
+            "displayName": "ReconstructedAt",
+            "rid": "ri.BuildingReconstruction.reconstructedAt",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.BuildingReconstruction.repositoryAnchorId",
             "status": {
               "type": "active"
             },
@@ -1240,6 +1486,18 @@
             },
             "typeClasses": [],
             "visibility": "NORMAL"
+          },
+          "validationPassed": {
+            "dataType": {
+              "type": "boolean"
+            },
+            "displayName": "ValidationPassed",
+            "rid": "ri.BuildingReconstruction.validationPassed",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
           }
         },
         "rid": "ri.BuildingReconstruction",
@@ -1251,7 +1509,7 @@
     "CommandHandler": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1260,11 +1518,20 @@
       },
       "linkTypes": [
         {
-          "apiName": "handledModules",
-          "cardinality": "MANY",
-          "displayName": "handledModules",
-          "linkTypeRid": "ri.CommandHandler.handles-command.ComputeModule",
+          "apiName": "computeModules",
+          "cardinality": "ONE",
+          "displayName": "computeModules",
+          "foreignKeyPropertyApiName": "entityId",
+          "linkTypeRid": "ri.ComputeModule.compute-module-assigned-to-handler.CommandHandler",
           "objectTypeApiName": "ComputeModule",
+          "status": "ACTIVE"
+        },
+        {
+          "apiName": "processedRuns",
+          "cardinality": "MANY",
+          "displayName": "processedRuns",
+          "linkTypeRid": "ri.CommandHandler.handler-processes-fusion-run.SensorFusionRun",
+          "objectTypeApiName": "SensorFusionRun",
           "status": "ACTIVE"
         }
       ],
@@ -1272,7 +1539,7 @@
         "aliases": [],
         "apiName": "CommandHandler",
         "datasources": [],
-        "description": "A registered command handler in the app.ts entrypoint, mapping a CLI command name to its implementation status.",
+        "description": "A registered handler that processes a specific command within the Itonami sense application runtime.",
         "displayName": "Command Handler",
         "icon": {
           "color": "#2D72D2",
@@ -1282,6 +1549,30 @@
         "pluralDisplayName": "",
         "primaryKey": "entityId",
         "properties": {
+          "canonicalTargetId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.CommandHandler.canonicalTargetId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "claimVerified": {
+            "dataType": {
+              "type": "boolean"
+            },
+            "displayName": "ClaimVerified",
+            "rid": "ri.CommandHandler.claimVerified",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "commandName": {
             "dataType": {
               "type": "string"
@@ -1354,36 +1645,60 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "handlerSourceLine": {
+          "handlerVersion": {
             "dataType": {
-              "type": "integer"
+              "type": "string"
             },
-            "displayName": "HandlerSourceLine",
-            "rid": "ri.CommandHandler.handlerSourceLine",
+            "displayName": "HandlerVersion",
+            "rid": "ri.CommandHandler.handlerVersion",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "hasReadPath": {
-            "dataType": {
-              "type": "boolean"
-            },
-            "displayName": "HasReadPath",
-            "rid": "ri.CommandHandler.hasReadPath",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
-          "lastVerifiedTimestamp": {
+          "lastInvokedAt": {
             "dataType": {
               "type": "timestamp"
             },
-            "displayName": "LastVerifiedTimestamp",
-            "rid": "ri.CommandHandler.lastVerifiedTimestamp",
+            "displayName": "LastInvokedAt",
+            "rid": "ri.CommandHandler.lastInvokedAt",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "ontologyVerificationState": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.CommandHandler.ontologyVerificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "readPathActive": {
+            "dataType": {
+              "type": "boolean"
+            },
+            "displayName": "ReadPathActive",
+            "rid": "ri.CommandHandler.readPathActive",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.CommandHandler.repositoryAnchorId",
             "status": {
               "type": "active"
             },
@@ -1424,7 +1739,7 @@
     "ComputeModule": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1433,28 +1748,10 @@
       },
       "linkTypes": [
         {
-          "apiName": "executedRuns",
-          "cardinality": "ONE",
-          "displayName": "executedRuns",
-          "foreignKeyPropertyApiName": "entityId",
-          "linkTypeRid": "ri.SensorFusionRun.executed-by-module.ComputeModule",
-          "objectTypeApiName": "SensorFusionRun",
-          "status": "ACTIVE"
-        },
-        {
-          "apiName": "registeredEntries",
+          "apiName": "assignedHandlers",
           "cardinality": "MANY",
-          "displayName": "registeredEntries",
-          "linkTypeRid": "ri.ComputeModule.registered-in-blueprint.BlueprintRegistryEntry",
-          "objectTypeApiName": "BlueprintRegistryEntry",
-          "status": "ACTIVE"
-        },
-        {
-          "apiName": "handlingHandler",
-          "cardinality": "ONE",
-          "displayName": "handlingHandler",
-          "foreignKeyPropertyApiName": "entityId",
-          "linkTypeRid": "ri.CommandHandler.handles-command.ComputeModule",
+          "displayName": "assignedHandlers",
+          "linkTypeRid": "ri.ComputeModule.compute-module-assigned-to-handler.CommandHandler",
           "objectTypeApiName": "CommandHandler",
           "status": "ACTIVE"
         }
@@ -1463,7 +1760,7 @@
         "aliases": [],
         "apiName": "ComputeModule",
         "datasources": [],
-        "description": "A Rust WASM compute module registered in the itonami blueprint, responsible for a specific stage of the reconstruction pipeline.",
+        "description": "A WASM-based compute module registered in the Itonami sense pipeline for processing sensor data.",
         "displayName": "Compute Module",
         "icon": {
           "color": "#2D72D2",
@@ -1473,6 +1770,18 @@
         "pluralDisplayName": "",
         "primaryKey": "entityId",
         "properties": {
+          "canonicalTargetId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.ComputeModule.canonicalTargetId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "createdAt": {
             "dataType": {
               "type": "timestamp"
@@ -1533,24 +1842,24 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "isRegistered": {
+          "isActive": {
             "dataType": {
               "type": "boolean"
             },
-            "displayName": "IsRegistered",
-            "rid": "ri.ComputeModule.isRegistered",
+            "displayName": "IsActive",
+            "rid": "ri.ComputeModule.isActive",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "lastBuildTimestamp": {
+          "memoryLimitMb": {
             "dataType": {
-              "type": "timestamp"
+              "type": "integer"
             },
-            "displayName": "LastBuildTimestamp",
-            "rid": "ri.ComputeModule.lastBuildTimestamp",
+            "displayName": "MemoryLimitMb",
+            "rid": "ri.ComputeModule.memoryLimitMb",
             "status": {
               "type": "active"
             },
@@ -1569,12 +1878,48 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "pipelineStage": {
+          "moduleVersion": {
             "dataType": {
-              "type": "integer"
+              "type": "string"
             },
-            "displayName": "PipelineStage",
-            "rid": "ri.ComputeModule.pipelineStage",
+            "displayName": "ModuleVersion",
+            "rid": "ri.ComputeModule.moduleVersion",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "ontologyVerificationState": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.ComputeModule.ontologyVerificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "registeredAt": {
+            "dataType": {
+              "type": "timestamp"
+            },
+            "displayName": "RegisteredAt",
+            "rid": "ri.ComputeModule.registeredAt",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.ComputeModule.repositoryAnchorId",
             "status": {
               "type": "active"
             },
@@ -1615,7 +1960,7 @@
     "PointCloudDataset": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1624,20 +1969,30 @@
       },
       "linkTypes": [
         {
-          "apiName": "producingRun",
+          "apiName": "fusionRuns",
           "cardinality": "ONE",
-          "displayName": "producingRun",
+          "displayName": "fusionRuns",
           "foreignKeyPropertyApiName": "entityId",
-          "linkTypeRid": "ri.SensorFusionRun.produces-point-cloud.PointCloudDataset",
+          "linkTypeRid": "ri.SensorFusionRun.fusion-run-consumes-dataset.PointCloudDataset",
           "objectTypeApiName": "SensorFusionRun",
           "status": "ACTIVE"
         },
         {
-          "apiName": "reconstructions",
-          "cardinality": "MANY",
-          "displayName": "reconstructions",
-          "linkTypeRid": "ri.PointCloudDataset.generates-reconstruction.BuildingReconstruction",
-          "objectTypeApiName": "BuildingReconstruction",
+          "apiName": "repositoryAnchor",
+          "cardinality": "ONE",
+          "displayName": "repositoryAnchor",
+          "foreignKeyPropertyApiName": "repositoryAnchorId",
+          "linkTypeRid": "ri.gov.RepositoryAnchor.itonami-sense-reconstruction-to-repository-anchor.PointCloudDataset",
+          "objectTypeApiName": "gov.RepositoryAnchor",
+          "status": "ACTIVE"
+        },
+        {
+          "apiName": "canonicalDomain",
+          "cardinality": "ONE",
+          "displayName": "canonicalDomain",
+          "foreignKeyPropertyApiName": "canonicalTargetId",
+          "linkTypeRid": "ri.oac.SekaiShushuDomain.itonami-sense-reconstruction-to-canonical-parent.PointCloudDataset",
+          "objectTypeApiName": "oac.SekaiShushuDomain",
           "status": "ACTIVE"
         }
       ],
@@ -1645,7 +2000,7 @@
         "aliases": [],
         "apiName": "PointCloudDataset",
         "datasources": [],
-        "description": "A fused or raw point cloud artifact produced by a sensor fusion run, representing spatial geometry of a building or site.",
+        "description": "A LiDAR or photogrammetric point cloud capture used as input to sensor-fusion reconstruction.",
         "displayName": "Point Cloud Dataset",
         "icon": {
           "color": "#2D72D2",
@@ -1655,24 +2010,24 @@
         "pluralDisplayName": "",
         "primaryKey": "entityId",
         "properties": {
-          "acquisitionTimestamp": {
+          "canonicalTargetId": {
             "dataType": {
-              "type": "timestamp"
+              "type": "string"
             },
-            "displayName": "AcquisitionTimestamp",
-            "rid": "ri.PointCloudDataset.acquisitionTimestamp",
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.PointCloudDataset.canonicalTargetId",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "boundingVolumeM3": {
+          "captureTimestamp": {
             "dataType": {
-              "type": "double"
+              "type": "timestamp"
             },
-            "displayName": "BoundingVolumeM3",
-            "rid": "ri.PointCloudDataset.boundingVolumeM3",
+            "displayName": "CaptureTimestamp",
+            "rid": "ri.PointCloudDataset.captureTimestamp",
             "status": {
               "type": "active"
             },
@@ -1685,18 +2040,6 @@
             },
             "displayName": "CreatedAt",
             "rid": "ri.PointCloudDataset.createdAt",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
-          "datasetName": {
-            "dataType": {
-              "type": "string"
-            },
-            "displayName": "DatasetName",
-            "rid": "ri.PointCloudDataset.datasetName",
             "status": {
               "type": "active"
             },
@@ -1751,12 +2094,60 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
+          "ontologyVerificationState": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.PointCloudDataset.ontologyVerificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "pointCount": {
             "dataType": {
               "type": "integer"
             },
             "displayName": "PointCount",
             "rid": "ri.PointCloudDataset.pointCount",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.PointCloudDataset.repositoryAnchorId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "sensorType": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "SensorType",
+            "rid": "ri.PointCloudDataset.sensorType",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "spatialResolutionMeters": {
+            "dataType": {
+              "type": "double"
+            },
+            "displayName": "SpatialResolutionMeters",
+            "rid": "ri.PointCloudDataset.spatialResolutionMeters",
             "status": {
               "type": "active"
             },
@@ -1797,7 +2188,7 @@
     "SensorFusionRun": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1806,19 +2197,28 @@
       },
       "linkTypes": [
         {
-          "apiName": "producedDatasets",
+          "apiName": "consumedDatasets",
           "cardinality": "MANY",
-          "displayName": "producedDatasets",
-          "linkTypeRid": "ri.SensorFusionRun.produces-point-cloud.PointCloudDataset",
+          "displayName": "consumedDatasets",
+          "linkTypeRid": "ri.SensorFusionRun.fusion-run-consumes-dataset.PointCloudDataset",
           "objectTypeApiName": "PointCloudDataset",
           "status": "ACTIVE"
         },
         {
-          "apiName": "executingModules",
+          "apiName": "producedReconstructions",
           "cardinality": "MANY",
-          "displayName": "executingModules",
-          "linkTypeRid": "ri.SensorFusionRun.executed-by-module.ComputeModule",
-          "objectTypeApiName": "ComputeModule",
+          "displayName": "producedReconstructions",
+          "linkTypeRid": "ri.SensorFusionRun.fusion-run-produces-reconstruction.BuildingReconstruction",
+          "objectTypeApiName": "BuildingReconstruction",
+          "status": "ACTIVE"
+        },
+        {
+          "apiName": "handlers",
+          "cardinality": "ONE",
+          "displayName": "handlers",
+          "foreignKeyPropertyApiName": "entityId",
+          "linkTypeRid": "ri.CommandHandler.handler-processes-fusion-run.SensorFusionRun",
+          "objectTypeApiName": "CommandHandler",
           "status": "ACTIVE"
         }
       ],
@@ -1826,7 +2226,7 @@
         "aliases": [],
         "apiName": "SensorFusionRun",
         "datasources": [],
-        "description": "A single execution of the sensor-fusion pipeline combining LiDAR, photogrammetry, and IMU data into a fused point cloud.",
+        "description": "An orchestrated execution of multi-sensor fusion producing a 3D reconstruction artifact.",
         "displayName": "Sensor Fusion Run",
         "icon": {
           "color": "#2D72D2",
@@ -1836,6 +2236,30 @@
         "pluralDisplayName": "",
         "primaryKey": "entityId",
         "properties": {
+          "canonicalTargetId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.SensorFusionRun.canonicalTargetId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "completedAt": {
+            "dataType": {
+              "type": "timestamp"
+            },
+            "displayName": "CompletedAt",
+            "rid": "ri.SensorFusionRun.completedAt",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "createdAt": {
             "dataType": {
               "type": "timestamp"
@@ -1884,18 +2308,6 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "fusionQualityScore": {
-            "dataType": {
-              "type": "double"
-            },
-            "displayName": "FusionQualityScore",
-            "rid": "ri.SensorFusionRun.fusionQualityScore",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
           "governanceStatus": {
             "dataType": {
               "type": "string"
@@ -1908,36 +2320,48 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "isCompleted": {
+          "ontologyVerificationState": {
             "dataType": {
-              "type": "boolean"
+              "type": "string"
             },
-            "displayName": "IsCompleted",
-            "rid": "ri.SensorFusionRun.isCompleted",
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.SensorFusionRun.ontologyVerificationState",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "runTimestamp": {
+          "reconstructionQualityScore": {
+            "dataType": {
+              "type": "double"
+            },
+            "displayName": "ReconstructionQualityScore",
+            "rid": "ri.SensorFusionRun.reconstructionQualityScore",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.SensorFusionRun.repositoryAnchorId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "startedAt": {
             "dataType": {
               "type": "timestamp"
             },
-            "displayName": "RunTimestamp",
-            "rid": "ri.SensorFusionRun.runTimestamp",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
-          "sensorCount": {
-            "dataType": {
-              "type": "integer"
-            },
-            "displayName": "SensorCount",
-            "rid": "ri.SensorFusionRun.sensorCount",
+            "displayName": "StartedAt",
+            "rid": "ri.SensorFusionRun.startedAt",
             "status": {
               "type": "active"
             },
@@ -1974,54 +2398,176 @@
         "titleProperty": "entityId"
       },
       "sharedPropertyTypeMapping": {}
+    },
+    "gov.RepositoryAnchor": {
+      "implementsInterfaces": [],
+      "implementsInterfaces2": {},
+      "linkTypes": [
+        {
+          "apiName": "itonamiSenseReconstructionGovernedRecords",
+          "cardinality": "MANY",
+          "displayName": "itonamiSenseReconstructionGovernedRecords",
+          "linkTypeRid": "ri.gov.RepositoryAnchor.itonami-sense-reconstruction-to-repository-anchor.PointCloudDataset",
+          "objectTypeApiName": "PointCloudDataset",
+          "status": "ACTIVE"
+        }
+      ],
+      "objectType": {
+        "aliases": [],
+        "apiName": "gov.RepositoryAnchor",
+        "datasources": [],
+        "displayName": "Repository Anchor",
+        "icon": {
+          "color": "#2D72D2",
+          "name": "cube",
+          "type": "blueprint"
+        },
+        "pluralDisplayName": "",
+        "primaryKey": "repoId",
+        "properties": {
+          "org": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Owned Organization",
+            "rid": "ri.gov.RepositoryAnchor.org",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repoId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Repository ID",
+            "rid": "ri.gov.RepositoryAnchor.repoId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "verificationState": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Verification State",
+            "rid": "ri.gov.RepositoryAnchor.verificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          }
+        },
+        "rid": "ri.gov.RepositoryAnchor",
+        "status": "ACTIVE",
+        "titleProperty": "repoId"
+      },
+      "sharedPropertyTypeMapping": {}
+    },
+    "oac.SekaiShushuDomain": {
+      "implementsInterfaces": [],
+      "implementsInterfaces2": {},
+      "linkTypes": [
+        {
+          "apiName": "itonamiSenseReconstructionDomainItems",
+          "cardinality": "MANY",
+          "displayName": "itonamiSenseReconstructionDomainItems",
+          "linkTypeRid": "ri.oac.SekaiShushuDomain.itonami-sense-reconstruction-to-canonical-parent.PointCloudDataset",
+          "objectTypeApiName": "PointCloudDataset",
+          "status": "ACTIVE"
+        }
+      ],
+      "objectType": {
+        "aliases": [],
+        "apiName": "oac.SekaiShushuDomain",
+        "datasources": [],
+        "displayName": "Sekai Shushu Domain",
+        "icon": {
+          "color": "#2D72D2",
+          "name": "cube",
+          "type": "blueprint"
+        },
+        "pluralDisplayName": "",
+        "primaryKey": "domainId",
+        "properties": {
+          "canonicalCode": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Canonical Code",
+            "rid": "ri.oac.SekaiShushuDomain.canonicalCode",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "domainId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Canonical Parent ID",
+            "rid": "ri.oac.SekaiShushuDomain.domainId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          }
+        },
+        "rid": "ri.oac.SekaiShushuDomain",
+        "status": "ACTIVE",
+        "titleProperty": "domainId"
+      },
+      "sharedPropertyTypeMapping": {}
     }
   },
   "ontology": {
     "apiName": "cloudItonamiAppItonamiSense",
-    "description": "Ontology for the etzhayyim sense pipeline: sensor fusion, point-cloud processing, and 3D building reconstruction artifacts governed by the itonami blueprint registry.",
-    "displayName": "Sense — Sensor-Fusion 3D Building Reconstruction",
+    "description": "Ontology for governing sensor-fusion pipelines, compute modules, and 3D building reconstruction artifacts within the Itonami engineering platform.",
+    "displayName": "Itonami Sense — Sensor-Fusion 3D Building Reconstruction",
     "rid": "ri.ontology.main.ontology.cloud-itonami-app-itonami-sense-v1"
   },
   "queryTypes": {},
   "sharedPropertyTypes": {
-    "egressPermitted": {
-      "apiName": "egressPermitted",
+    "gov.egressPermitted": {
+      "apiName": "gov.egressPermitted",
       "dataType": {
         "type": "boolean"
       },
-      "description": "Green-Cross ADR-2608130100 egress posture (false by default).",
-      "displayName": "Egress Permitted",
-      "rid": "ri.spt.egressPermitted",
+      "displayName": "gov.egressPermitted",
+      "rid": "ri.spt.gov.egressPermitted",
       "typeClasses": []
     },
-    "executionMode": {
-      "apiName": "executionMode",
+    "gov.executionMode": {
+      "apiName": "gov.executionMode",
       "dataType": {
         "type": "string"
       },
-      "description": "Palantir OSDK governed execution mode.",
-      "displayName": "Execution Mode",
-      "rid": "ri.spt.executionMode",
+      "displayName": "gov.executionMode",
+      "rid": "ri.spt.gov.executionMode",
       "typeClasses": []
     },
-    "governanceStatus": {
-      "apiName": "governanceStatus",
+    "gov.governanceStatus": {
+      "apiName": "gov.governanceStatus",
       "dataType": {
         "type": "string"
       },
-      "description": "Fail-closed OSDK governance state.",
-      "displayName": "Governance Status",
-      "rid": "ri.spt.governanceStatus",
+      "displayName": "gov.governanceStatus",
+      "rid": "ri.spt.gov.governanceStatus",
       "typeClasses": []
     },
-    "validationDigest": {
-      "apiName": "validationDigest",
+    "gov.validationDigest": {
+      "apiName": "gov.validationDigest",
       "dataType": {
         "type": "string"
       },
-      "description": "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
-      "displayName": "Validation Digest",
-      "rid": "ri.spt.validationDigest",
+      "displayName": "gov.validationDigest",
+      "rid": "ri.spt.gov.validationDigest",
       "typeClasses": []
     }
   },

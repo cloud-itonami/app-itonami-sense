@@ -2,7 +2,8 @@ import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
 import type { SensorFusionRun } from './SensorFusionRun.js';
-import type { BuildingReconstruction } from './BuildingReconstruction.js';
+import type { RepositoryAnchor } from './RepositoryAnchor.js';
+import type { SekaiShushuDomain } from './SekaiShushuDomain.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -18,48 +19,46 @@ import type {
 
 export namespace PointCloudDataset {
   export type PropertyKeys =
-    | 'acquisitionTimestamp'
-    | 'boundingVolumeM3'
+    | 'canonicalTargetId'
+    | 'captureTimestamp'
     | 'createdAt'
-    | 'datasetName'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
+    | 'ontologyVerificationState'
     | 'pointCount'
+    | 'repositoryAnchorId'
+    | 'sensorType'
+    | 'spatialResolutionMeters'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly producingRun: $SingleLinkAccessor<SensorFusionRun>;
-    readonly reconstructions: BuildingReconstruction.ObjectSet;
+    readonly canonicalDomain: $SingleLinkAccessor<SekaiShushuDomain>;
+    readonly fusionRuns: $SingleLinkAccessor<SensorFusionRun>;
+    readonly repositoryAnchor: $SingleLinkAccessor<RepositoryAnchor>;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'AcquisitionTimestamp'
+     *   display name: 'CanonicalTargetId'
      */
-    readonly acquisitionTimestamp: $PropType['timestamp'] | undefined;
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'BoundingVolumeM3'
+     *   display name: 'CaptureTimestamp'
      */
-    readonly boundingVolumeM3: $PropType['double'] | undefined;
+    readonly captureTimestamp: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
      *   display name: 'CreatedAt'
      */
     readonly createdAt: $PropType['timestamp'] | undefined;
-    /**
-     *   property status: active
-     *
-     *   display name: 'DatasetName'
-     */
-    readonly datasetName: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -87,9 +86,33 @@ export namespace PointCloudDataset {
     /**
      *   property status: active
      *
+     *   display name: 'OntologyVerificationState'
+     */
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
      *   display name: 'PointCount'
      */
     readonly pointCount: $PropType['integer'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'SensorType'
+     */
+    readonly sensorType: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'SpatialResolutionMeters'
+     */
+    readonly spatialResolutionMeters: $PropType['double'] | undefined;
     /**
      *   property status: active
      *
@@ -132,7 +155,7 @@ export interface PointCloudDataset extends $ObjectTypeDefinition {
     strictProps: PointCloudDataset.StrictProps;
     requiredProps: 'entityId';
     apiName: 'PointCloudDataset';
-    description: 'A fused or raw point cloud artifact produced by a sensor fusion run, representing spatial geometry of a building or site.';
+    description: 'A LiDAR or photogrammetric point cloud capture used as input to sensor-fusion reconstruction.';
     displayName: 'Point Cloud Dataset';
     icon: {
       type: 'blueprint';
@@ -141,14 +164,15 @@ export interface PointCloudDataset extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      producingRun: $ObjectMetadata.Link<SensorFusionRun, false>;
-      reconstructions: $ObjectMetadata.Link<BuildingReconstruction, true>;
+      canonicalDomain: $ObjectMetadata.Link<SekaiShushuDomain, false>;
+      fusionRuns: $ObjectMetadata.Link<SensorFusionRun, false>;
+      repositoryAnchor: $ObjectMetadata.Link<RepositoryAnchor, false>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
@@ -157,27 +181,21 @@ export interface PointCloudDataset extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'AcquisitionTimestamp'
+       *   display name: 'CanonicalTargetId'
        */
-      acquisitionTimestamp: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'BoundingVolumeM3'
+       *   display name: 'CaptureTimestamp'
        */
-      boundingVolumeM3: $PropertyDef<'double', 'nullable', 'single'>;
+      captureTimestamp: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *
        *   display name: 'CreatedAt'
        */
       createdAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'DatasetName'
-       */
-      datasetName: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -205,9 +223,33 @@ export interface PointCloudDataset extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
+       *   display name: 'OntologyVerificationState'
+       */
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
        *   display name: 'PointCount'
        */
       pointCount: $PropertyDef<'integer', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'SensorType'
+       */
+      sensorType: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'SpatialResolutionMeters'
+       */
+      spatialResolutionMeters: $PropertyDef<'double', 'nullable', 'single'>;
       /**
        *   property status: active
        *

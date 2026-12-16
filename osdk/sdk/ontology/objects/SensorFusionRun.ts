@@ -2,7 +2,8 @@ import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
 import type { PointCloudDataset } from './PointCloudDataset.js';
-import type { ComputeModule } from './ComputeModule.js';
+import type { BuildingReconstruction } from './BuildingReconstruction.js';
+import type { CommandHandler } from './CommandHandler.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -18,24 +19,39 @@ import type {
 
 export namespace SensorFusionRun {
   export type PropertyKeys =
+    | 'canonicalTargetId'
+    | 'completedAt'
     | 'createdAt'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
-    | 'fusionQualityScore'
     | 'governanceStatus'
-    | 'isCompleted'
-    | 'runTimestamp'
-    | 'sensorCount'
+    | 'ontologyVerificationState'
+    | 'reconstructionQualityScore'
+    | 'repositoryAnchorId'
+    | 'startedAt'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly executingModules: ComputeModule.ObjectSet;
-    readonly producedDatasets: PointCloudDataset.ObjectSet;
+    readonly consumedDatasets: PointCloudDataset.ObjectSet;
+    readonly handlers: $SingleLinkAccessor<CommandHandler>;
+    readonly producedReconstructions: BuildingReconstruction.ObjectSet;
   }
 
   export interface Props {
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'CompletedAt'
+     */
+    readonly completedAt: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
@@ -63,33 +79,33 @@ export namespace SensorFusionRun {
     /**
      *   property status: active
      *
-     *   display name: 'FusionQualityScore'
-     */
-    readonly fusionQualityScore: $PropType['double'] | undefined;
-    /**
-     *   property status: active
-     *
      *   display name: 'GovernanceStatus'
      */
     readonly governanceStatus: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'IsCompleted'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly isCompleted: $PropType['boolean'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'RunTimestamp'
+     *   display name: 'ReconstructionQualityScore'
      */
-    readonly runTimestamp: $PropType['timestamp'] | undefined;
+    readonly reconstructionQualityScore: $PropType['double'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'SensorCount'
+     *   display name: 'RepositoryAnchorId'
      */
-    readonly sensorCount: $PropType['integer'] | undefined;
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'StartedAt'
+     */
+    readonly startedAt: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
@@ -132,7 +148,7 @@ export interface SensorFusionRun extends $ObjectTypeDefinition {
     strictProps: SensorFusionRun.StrictProps;
     requiredProps: 'entityId';
     apiName: 'SensorFusionRun';
-    description: 'A single execution of the sensor-fusion pipeline combining LiDAR, photogrammetry, and IMU data into a fused point cloud.';
+    description: 'An orchestrated execution of multi-sensor fusion producing a 3D reconstruction artifact.';
     displayName: 'Sensor Fusion Run';
     icon: {
       type: 'blueprint';
@@ -141,19 +157,32 @@ export interface SensorFusionRun extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      executingModules: $ObjectMetadata.Link<ComputeModule, true>;
-      producedDatasets: $ObjectMetadata.Link<PointCloudDataset, true>;
+      consumedDatasets: $ObjectMetadata.Link<PointCloudDataset, true>;
+      handlers: $ObjectMetadata.Link<CommandHandler, false>;
+      producedReconstructions: $ObjectMetadata.Link<BuildingReconstruction, true>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
     properties: {
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'CompletedAt'
+       */
+      completedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -181,33 +210,33 @@ export interface SensorFusionRun extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'FusionQualityScore'
-       */
-      fusionQualityScore: $PropertyDef<'double', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
        *   display name: 'GovernanceStatus'
        */
       governanceStatus: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'IsCompleted'
+       *   display name: 'OntologyVerificationState'
        */
-      isCompleted: $PropertyDef<'boolean', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'RunTimestamp'
+       *   display name: 'ReconstructionQualityScore'
        */
-      runTimestamp: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      reconstructionQualityScore: $PropertyDef<'double', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'SensorCount'
+       *   display name: 'RepositoryAnchorId'
        */
-      sensorCount: $PropertyDef<'integer', 'nullable', 'single'>;
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'StartedAt'
+       */
+      startedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *

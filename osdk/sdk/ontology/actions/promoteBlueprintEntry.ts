@@ -11,17 +11,29 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace promoteBlueprintEntry {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
+    blueprintId: {
+      displayName: 'BlueprintId';
+      multiplicity: false;
+      nullable: false;
+      type: 'string';
+    };
+    blueprintName: {
+      displayName: 'BlueprintName';
+      multiplicity: false;
+      nullable: false;
+      type: 'string';
+    };
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
     createdAt: {
       displayName: 'CreatedAt';
       multiplicity: false;
       nullable: false;
       type: 'timestamp';
-    };
-    domainSlug: {
-      displayName: 'DomainSlug';
-      multiplicity: false;
-      nullable: false;
-      type: 'string';
     };
     egressPermitted: {
       displayName: 'EgressPermitted';
@@ -53,11 +65,29 @@ export namespace promoteBlueprintEntry {
       nullable: false;
       type: 'string';
     };
-    registrationTimestamp: {
-      displayName: 'RegistrationTimestamp';
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    promotedAt: {
+      displayName: 'PromotedAt';
       multiplicity: false;
       nullable: true;
       type: 'timestamp';
+    };
+    promotionApproved: {
+      displayName: 'PromotionApproved';
+      multiplicity: false;
+      nullable: true;
+      type: 'boolean';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
     };
     updatedAt: {
       displayName: 'UpdatedAt';
@@ -71,21 +101,19 @@ export namespace promoteBlueprintEntry {
       nullable: false;
       type: 'string';
     };
-    waveNumber: {
-      displayName: 'WaveNumber';
-      multiplicity: false;
-      nullable: false;
-      type: 'integer';
-    };
   };
 
   /**
-   * Advances a blueprint registry entry to the next wave in the itonami registry rollout.
+   * Promotes a blueprint registry entry to the active catalog, setting the promotionApproved flag and recording the promotion timestamp.
    */
   export interface Params {
-    readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
+    readonly blueprintId: ActionParam.PrimitiveType<'string'>;
 
-    readonly domainSlug: ActionParam.PrimitiveType<'string'>;
+    readonly blueprintName: ActionParam.PrimitiveType<'string'>;
+
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
     readonly egressPermitted: ActionParam.PrimitiveType<'boolean'>;
 
@@ -97,19 +125,23 @@ export namespace promoteBlueprintEntry {
 
     readonly isicRev5Code: ActionParam.PrimitiveType<'string'>;
 
-    readonly registrationTimestamp?: ActionParam.PrimitiveType<'timestamp'> | null;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly promotedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
+
+    readonly promotionApproved?: ActionParam.PrimitiveType<'boolean'> | null;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
     readonly validationDigest: ActionParam.PrimitiveType<'string'>;
-
-    readonly waveNumber: ActionParam.PrimitiveType<'integer'>;
   }
 
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Advances a blueprint registry entry to the next wave in the itonami registry rollout.
+     * Promotes a blueprint registry entry to the active catalog, setting the promotionApproved flag and recording the promotion timestamp.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: promoteBlueprintEntry.Params,
@@ -124,28 +156,32 @@ export namespace promoteBlueprintEntry {
 }
 
 /**
- * Advances a blueprint registry entry to the next wave in the itonami registry rollout.
+ * Promotes a blueprint registry entry to the active catalog, setting the promotionApproved flag and recording the promotion timestamp.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
+ * @param {ActionParam.PrimitiveType<"string">} blueprintId
+ * @param {ActionParam.PrimitiveType<"string">} blueprintName
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
- * @param {ActionParam.PrimitiveType<"string">} domainSlug
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
  * @param {ActionParam.PrimitiveType<"string">} isicRev5Code
- * @param {ActionParam.PrimitiveType<"timestamp">} [registrationTimestamp]
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"timestamp">} [promotedAt]
+ * @param {ActionParam.PrimitiveType<"boolean">} [promotionApproved]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
- * @param {ActionParam.PrimitiveType<"integer">} waveNumber
  */
 export interface promoteBlueprintEntry extends ActionDefinition<promoteBlueprintEntry.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'promoteBlueprintEntry';
-    description: 'Advances a blueprint registry entry to the next wave in the itonami registry rollout.';
+    description: 'Promotes a blueprint registry entry to the active catalog, setting the promotionApproved flag and recording the promotion timestamp.';
     displayName: 'Promote Blueprint Entry';
     modifiedEntities: {
       BlueprintRegistryEntry: {

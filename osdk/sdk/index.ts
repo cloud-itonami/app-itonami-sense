@@ -15,6 +15,8 @@ export {
   BuildingReconstruction,
   CommandHandler,
   ComputeModule,
+  RepositoryAnchor,
+  SekaiShushuDomain,
   PointCloudDataset,
   SensorFusionRun,
 } from './ontology/objects.js';

@@ -11,6 +11,18 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace approveReconstruction {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
+    buildingHeightMeters: {
+      displayName: 'BuildingHeightMeters';
+      multiplicity: false;
+      nullable: false;
+      type: 'double';
+    };
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
     createdAt: {
       displayName: 'CreatedAt';
       multiplicity: false;
@@ -35,35 +47,41 @@ export namespace approveReconstruction {
       nullable: false;
       type: 'string';
     };
+    floorCount: {
+      displayName: 'FloorCount';
+      multiplicity: false;
+      nullable: false;
+      type: 'integer';
+    };
     governanceStatus: {
       displayName: 'GovernanceStatus';
       multiplicity: false;
       nullable: false;
       type: 'string';
     };
-    isApproved: {
-      displayName: 'IsApproved';
+    isicRev5Code: {
+      displayName: 'IsicRev5Code';
       multiplicity: false;
       nullable: true;
-      type: 'boolean';
-    };
-    meshFaceCount: {
-      displayName: 'MeshFaceCount';
-      multiplicity: false;
-      nullable: false;
-      type: 'integer';
-    };
-    reconstructionName: {
-      displayName: 'ReconstructionName';
-      multiplicity: false;
-      nullable: false;
       type: 'string';
     };
-    structuralAccuracy: {
-      displayName: 'StructuralAccuracy';
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    reconstructedAt: {
+      displayName: 'ReconstructedAt';
       multiplicity: false;
       nullable: false;
-      type: 'double';
+      type: 'timestamp';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
     };
     updatedAt: {
       displayName: 'UpdatedAt';
@@ -77,12 +95,22 @@ export namespace approveReconstruction {
       nullable: false;
       type: 'string';
     };
+    validationPassed: {
+      displayName: 'ValidationPassed';
+      multiplicity: false;
+      nullable: true;
+      type: 'boolean';
+    };
   };
 
   /**
-   * Marks a building reconstruction as approved after structural accuracy review passes threshold.
+   * Approves a building reconstruction artifact, confirming validationPassed status and enabling downstream ISIC classification.
    */
   export interface Params {
+    readonly buildingHeightMeters: ActionParam.PrimitiveType<'double'>;
+
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
+
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
     readonly egressPermitted: ActionParam.PrimitiveType<'boolean'>;
@@ -91,25 +119,29 @@ export namespace approveReconstruction {
 
     readonly executionMode: ActionParam.PrimitiveType<'string'>;
 
+    readonly floorCount: ActionParam.PrimitiveType<'integer'>;
+
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly isApproved?: ActionParam.PrimitiveType<'boolean'> | null;
+    readonly isicRev5Code?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly meshFaceCount: ActionParam.PrimitiveType<'integer'>;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly reconstructionName: ActionParam.PrimitiveType<'string'>;
+    readonly reconstructedAt: ActionParam.PrimitiveType<'timestamp'>;
 
-    readonly structuralAccuracy: ActionParam.PrimitiveType<'double'>;
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
     readonly validationDigest: ActionParam.PrimitiveType<'string'>;
+
+    readonly validationPassed?: ActionParam.PrimitiveType<'boolean'> | null;
   }
 
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Marks a building reconstruction as approved after structural accuracy review passes threshold.
+     * Approves a building reconstruction artifact, confirming validationPassed status and enabling downstream ISIC classification.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: approveReconstruction.Params,
@@ -124,28 +156,32 @@ export namespace approveReconstruction {
 }
 
 /**
- * Marks a building reconstruction as approved after structural accuracy review passes threshold.
+ * Approves a building reconstruction artifact, confirming validationPassed status and enabling downstream ISIC classification.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
+ * @param {ActionParam.PrimitiveType<"double">} buildingHeightMeters
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
+ * @param {ActionParam.PrimitiveType<"integer">} floorCount
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"boolean">} [isApproved]
- * @param {ActionParam.PrimitiveType<"integer">} meshFaceCount
- * @param {ActionParam.PrimitiveType<"string">} reconstructionName
- * @param {ActionParam.PrimitiveType<"double">} structuralAccuracy
+ * @param {ActionParam.PrimitiveType<"string">} [isicRev5Code]
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"timestamp">} reconstructedAt
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
+ * @param {ActionParam.PrimitiveType<"boolean">} [validationPassed]
  */
 export interface approveReconstruction extends ActionDefinition<approveReconstruction.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'approveReconstruction';
-    description: 'Marks a building reconstruction as approved after structural accuracy review passes threshold.';
+    description: 'Approves a building reconstruction artifact, confirming validationPassed status and enabling downstream ISIC classification.';
     displayName: 'Approve Reconstruction';
     modifiedEntities: {
       BuildingReconstruction: {
